@@ -1120,7 +1120,7 @@ window.addEventListener('night-invitation',()=>{moon.hidden=false;preload().catc
         enteringCorridor = true;
         if (window.parent !== window && window.parent.playDoorCue) window.parent.playDoorCue();
         else window.introSound.play('door');
-        window.location.href = "./corridor.html?v=hall2";
+        window.location.href = "./corridor.html?v=hall3";
     }
     doorHighlight.addEventListener("click", enterCorridor);
 
@@ -1515,7 +1515,7 @@ portal.add(clickTarget);
         innIntroPanel.classList.add("show");
         doorHighlight.style.display = "block";
         if(!navigator.connection?.saveData && !document.querySelector('#hallPrefetch')){
-            const link=document.createElement('link');link.id='hallPrefetch';link.rel='prefetch';link.href='./corridor.html?v=hall2';document.head.append(link);
+            const link=document.createElement('link');link.id='hallPrefetch';link.rel='prefetch';link.href='./corridor.html?v=hall3';document.head.append(link);
         }
       } else {
         innIntroPanel.classList.remove("show");
