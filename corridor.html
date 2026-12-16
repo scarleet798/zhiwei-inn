@@ -3,10 +3,10 @@
 <head>
 <meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>知味客栈 · 完整贴图版</title>
-<link rel="preload" href="./fonts/xinjinhua.ttf" as="font" type="font/ttf" crossorigin>
+<link rel="preload" href="./fonts/hall-xinjinhua.woff2" as="font" type="font/woff2" crossorigin>
 <style>
-@font-face{font-family:'SiteFont';src:url('./fonts/InsomniaFangSong-Book.ttf') format('truetype');font-weight:normal;font-style:normal;font-display:swap}
-@font-face{font-family:'BodyFont';src:url('./fonts/xinjinhua.ttf') format('truetype');font-weight:normal;font-style:normal;font-display:swap}
+@font-face{font-family:'SiteFont';src:url('./fonts/hall-InsomniaFangSong-Book.woff2') format('woff2');font-weight:normal;font-style:normal;font-display:swap}
+@font-face{font-family:'BodyFont';src:url('./fonts/hall-xinjinhua.woff2') format('woff2');font-weight:normal;font-style:normal;font-display:swap}
 :root{--paper:#d9c49a;--ink:#38291b;--green:#23443b;--gold:#c7a566}
 *{box-sizing:border-box}html,body,#app{width:100%;height:100%;margin:0;overflow:hidden}
 body{background:var(--paper);color:var(--ink);font-family:'SiteFont',serif}
@@ -21,7 +21,7 @@ canvas{display:block;width:100%;height:100%}
     pointer-events: none;
     background: #ffffff;
     opacity: 1;
-    transition: opacity 2.2s ease-out;
+    transition: opacity .45s ease-out;
 }
 @keyframes flashWhite {
     0%   { opacity: 0; }
@@ -151,6 +151,8 @@ canvas{display:block;width:100%;height:100%}
     opacity: 0; pointer-events: none;
     transition: opacity .38s ease, transform .38s ease;
 }
+#skipHallDemo{display:none;position:absolute;right:16px;top:8px;border:0;background:none;color:#43564f;font:15px BodyFont,serif;min-height:42px;padding:0 12px;cursor:pointer}
+#tutorial.visible:not(.done) #skipHallDemo{display:block;pointer-events:auto}
 #tutorial.show { display: flex; }
 #tutorial.visible { opacity: 1; transform: translateY(0); }
 #tutorial.done { color: #49624e; }
@@ -292,11 +294,65 @@ canvas{display:block;width:100%;height:100%}
     cursor: var(--pattern-cursor), auto;
   }
 </style>
-<link rel="stylesheet" href="./corridor-plaque.css">
+<style>@font-face{font-family:CorridorFangSong;src:url("./fonts/hall-InsomniaFangSong-Book.woff2") format("woff2");font-weight:400;font-display:swap}
+/* Shared corridor plaque. Keep visibility and navigation under each page's control. */
+:root{--corridor-width:120px;--corridor-height:164px;--corridor-offset:18px;--corridor-type:19px;--corridor-space:3px;--corridor-pad:33px 25px 16px}
+@media(max-width:760px){
+ :root{--corridor-width:88px;--corridor-height:120px;--corridor-offset:10px;--corridor-type:15px;--corridor-space:2px;--corridor-pad:25px 17px 10px}
+}
+html body :is(#corridorReturn,#tgExit,#roomUI #return,#scene #back.room-tag,#scene #whole.room-tag){
+ box-sizing:border-box!important;appearance:none!important;
+ width:var(--corridor-width)!important;height:var(--corridor-height)!important;
+ min-width:0!important;min-height:0!important;max-width:none!important;max-height:none!important;
+ flex:0 0 var(--corridor-width)!important;
+ position:fixed!important;inset:var(--corridor-offset) var(--corridor-offset) auto auto!important;
+ margin:0!important;padding:var(--corridor-pad)!important;border:0!important;border-radius:0!important;box-shadow:none!important;
+ background:transparent url("./images/ui-elements-no-text/controls/tag-cream.png") center 57%/100% 112% no-repeat!important;
+ font:700 var(--corridor-type)/normal "CorridorFangSong",serif!important;
+ white-space:nowrap!important;letter-spacing:var(--corridor-space)!important;
+ writing-mode:vertical-rl!important;text-orientation:upright!important;
+ align-items:center!important;justify-content:center!important;text-align:center!important;
+ text-indent:0!important;color:#55462d!important;text-decoration:none!important;
+ text-shadow:0 1px 1px #ffffff88!important;cursor:pointer!important;
+ filter:drop-shadow(0 6px 7px #2d1f1247)!important;transform:none!important;
+ transition:transform .24s ease,filter .24s ease!important;
+}
+html body :is(#corridorReturn,#tgExit,#roomUI #return,#scene #back.room-tag,#scene #whole.room-tag):hover{
+ transform:translateY(-3px)!important;filter:drop-shadow(0 8px 8px #2d1f1257) brightness(1.04)!important;
+}
+html body :is(#corridorReturn,#tgExit,#roomUI #return,#scene #back.room-tag,#scene #whole.room-tag):active{transform:scale(.97)!important}
+html body #scene .tools #whole.room-tag{right:calc(var(--corridor-offset) + var(--corridor-width) + 8px)!important}
+html body nav:has(>#corridorReturn.text-button){right:var(--corridor-offset)!important;top:var(--corridor-offset)!important;padding-right:calc(var(--corridor-width) * .73)!important}
+
+html body button#corridorReturn.corridor-return,html body[data-craft="-1"] button#tgExit,html body #roomUI:not(:has(#cellarFrame)) button#return{display:flex}
+html body :is(#corridorReturn,#tgExit,#roomUI #return,#scene #back.room-tag,#scene #whole.room-tag){font-synthesis:weight!important;-webkit-text-stroke:0!important}
+
+
+
+html body nav:has(>#corridorReturn) button.text-button:not(#corridorReturn){font:700 var(--corridor-type)/normal CorridorFangSong,serif!important;letter-spacing:var(--corridor-space)!important;padding:var(--corridor-pad)!important;white-space:nowrap!important;writing-mode:vertical-rl!important;text-orientation:upright!important;color:#55462d!important}
+
+html body :is(#islandReturn,#mapToggle,#mapOptions button,nav:has(>#corridorReturn) button.text-button){background-size:100% 112%!important;background-position:center 57%!important;padding:var(--corridor-pad)!important}
+</style>
 </head>
 <body>
 <div id="app"></div>
-<div id="whiteFlash"></div>
+<div id="whiteFlash">
+<style>
+#whiteFlash{display:grid;place-items:center;background:#f6efde;color:#514535;text-align:center;pointer-events:auto}
+#hallWait{font:18px/1.8 BodyFont,serif;letter-spacing:.12em}
+#hallLinks{max-width:90vw;margin:auto}
+#hallLinks a{display:inline-block;color:#29564d;text-decoration:none;padding:8px 12px;margin:4px;border:1px solid #b8ab89;border-radius:6px}
+#hallLinks p{font-size:15px}
+</style>
+<div id="hallWait"><span id="hallStatus" role="status">正在步入长廊…</span>
+<div id="hallLinks" hidden><p>可先选择房间，直接进入</p>
+<a href="./diyibufen.html">后厨</a><a href="./dierbufen.html">大堂</a><a href="./jiujiao.html">酒窖</a><br>
+<a href="./shishujian.html">诗书间</a><a href="./diaokefang.html">雕刻房</a><a href="./tiangongfang.html">天工阁</a><br>
+<a href="./sanceng.html">三层</a><a href="./corridor.html">重试</a></div></div></div>
+<script>
+setTimeout(()=>{document.getElementById('hallLinks').hidden=false},3500);
+setTimeout(()=>{document.getElementById('hallStatus').textContent='走廊加载较慢'},8500);
+</script>
 <div id="flashBeam"></div>
 <div id="flashBurst"></div>
 <nav id="nav">
@@ -310,7 +366,7 @@ canvas{display:block;width:100%;height:100%}
 <button id="islandReturn" type="button">返回岛屿</button>
 
 <div id="tutorial" data-step="drag" aria-live="polite">
-    <div class="tutorial-visual" aria-hidden="true">
+    <button id="skipHallDemo" type="button">跳过教学</button><div class="tutorial-visual" aria-hidden="true">
         <div class="mouse-demo"><i class="mouse-button"></i><i class="mouse-wheel"></i></div>
         <div class="door-demo"></div>
         <div class="stairs-demo"></div>
@@ -334,8 +390,8 @@ canvas{display:block;width:100%;height:100%}
 <script type="importmap">
 {
   "imports": {
-    "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
-    "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
+    "three": "./assets/lake-three/build/three.module.js",
+    "three/addons/": "./assets/lake-three/examples/jsm/"
   }
 }
 </script>
@@ -347,24 +403,24 @@ import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 // 🎨 1. 放图片的地方（这里增加了门牌图片的路径）
 // =========================================================
 const IMG = {
-  wall:    "images/wall.png",
-  floor:   "images/floor.png",
-  ceiling: "images/ceiling.png",
-  endWallUp:   "images/end-wall-up.png",   
-  endWallDown: "images/end-wall-down.png",
-  beam:        "images/beam.png",
+  wall:    "images/wall.webp",
+  floor:   "images/floor.webp",
+  ceiling: "images/ceiling.webp",
+  endWallUp:   "images/end-wall-up.webp",   
+  endWallDown: "images/end-wall-down.webp",
+  beam:        "images/beam.webp",
   
   // 👇 门牌图片（你需要准备好这 6 张图，或者改名字）
-  plaque1: "images/plaque-houchu.png",   // 后厨
-  plaque2: "images/plaque-datang.png",   // 大堂
-  plaque3: "images/plaque-jiujiao.png",  // 酒窖
-  plaque4: "images/plaque-shishu.png",   // 诗书间
-  plaque5: "images/plaque-diaoke.png",    // 雕刻房
-  plaque6: "images/plaque-tiangong.png"  // 天工阁
+  plaque1: "images/plaque-houchu.webp",   // 后厨
+  plaque2: "images/plaque-datang.webp",   // 大堂
+  plaque3: "images/plaque-jiujiao.webp",  // 酒窖
+  plaque4: "images/plaque-shishu.webp",   // 诗书间
+  plaque5: "images/plaque-diaoke.webp",    // 雕刻房
+  plaque6: "images/plaque-tiangong.webp"  // 天工阁
 };
 
-const DOOR_MODEL = "models/door.glb";
-const FLOWER_MODEL = "models/hua.glb";
+const DOOR_MODEL = "models/door.glb?v=hall2";
+const FLOWER_MODEL = "models/hua.glb?v=hall2";
 const DOOR_SIZE = { width: 1.3, height: 2.55, maxDepth: 0.32 };
 
 
@@ -418,7 +474,7 @@ scene.background = new THREE.Color("#ebdcb9");
 
 const camera = new THREE.PerspectiveCamera(58, innerWidth / innerHeight, .1, 200);
 const renderer = new THREE.WebGLRenderer({ antialias: true });
-renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+renderer.setPixelRatio(Math.min(devicePixelRatio, 1.5, Math.sqrt(2600000/(innerWidth*innerHeight))));
 renderer.setSize(innerWidth, innerHeight);
 renderer.outputColorSpace = THREE.SRGBColorSpace;
 $("#app").appendChild(renderer.domElement);
@@ -447,12 +503,15 @@ function reportFail(url) {
   texWarn.innerHTML = "⚠ 贴图加载失败: " + url + "，已用占位图代替。";
 }
 
+let dirty=true; const surfaces=[];
 function tex(url, rx = 1, ry = 1, kind = "wall") {
+  let ready;
+  if(kind !== "plaque") surfaces.push(new Promise(r=>ready=r));
   const t = loader.load(url,
-    tx => { tx.colorSpace = THREE.SRGBColorSpace; tx.needsUpdate = true; },
+    tx => { tx.colorSpace = THREE.SRGBColorSpace; tx.needsUpdate = true; dirty=true;ready?.(); },
     undefined,
     () => {
-      reportFail(url);
+      reportFail(url);dirty=true;ready?.();
       t.image = fallbackCanvas(kind);
       t.needsUpdate = true;
     });
@@ -478,7 +537,8 @@ function wallMat(scope, rx, ry) {
   return wallMats[k];
 }
 
-const gltfLoader = new GLTFLoader();
+import { MeshoptDecoder } from "three/addons/libs/meshopt_decoder.module.js";
+const gltfLoader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
 let doorTemplatePromise;
 const initialModels = [];
 const doorWoodTint = new THREE.Color().setRGB(1.12, 1.03, 0.82);
@@ -543,7 +603,7 @@ async function mountDoorModel(anchor, plaque) {
     model.position.x -= (box.min.x + box.max.x) / 2;
     model.position.y -= box.min.y;
     model.position.z -= (box.min.z + box.max.z) / 2;
-    anchor.add(model);
+    anchor.add(model); dirty=true;
 
     // 门牌紧贴模型朝向走廊的一面，不被有厚度的 GLB 挡住。
     const finalDepth = box.max.z - box.min.z;
@@ -681,7 +741,7 @@ const flowerReady = new Promise(resolve => {
         const fitted = new THREE.Box3().setFromObject(flower);
         flower.position.set(position.x - (fitted.min.x + fitted.max.x) / 2,
           -fitted.min.y, position.z - (fitted.min.z + fitted.max.z) / 2);
-        floor1.add(flower);
+        floor1.add(flower); dirty=true;
       }
     }
     resolve();
@@ -874,6 +934,14 @@ function showTutorialStep(index) {
   });
 }
 
+$("#skipHallDemo").addEventListener("click",()=>{
+  tutorialDemoToken++;
+  clearTimeout(tutorialTimer);
+  tutorialActive=tutorialAwaiting=false;
+  dragStart=null;
+  tutorial.remove();
+  if(!busy && state==="floor1"){yaw=0;setView(firstView)}
+});
 function startTutorial() {
   if (tutorialStarted) return;
   tutorialStarted = true;
@@ -913,7 +981,7 @@ if (skipTutorial) {
   restoreCorridorAfterNavigation();
 } else {
   // 白闪转场结束后开始教学；performance.now() 可避免模块加载较慢时重复等待。
-  setTimeout(startTutorial, Math.max(0, 2600 - performance.now()));
+  window.addEventListener("hallReady",()=>setTimeout(startTutorial,500),{once:true});
 }
 
 const nav = $("#nav"), mapToggle = $("#mapToggle"), islandReturn = $("#islandReturn");
@@ -928,6 +996,7 @@ islandReturn.addEventListener("click", () => {
 });
 
 function setRegion(area) {
+  dirty=true;
   floor1.visible = area === "floor1";
   floor2.visible = area === "floor2";
   roof.visible = area === "roof";
@@ -1261,23 +1330,29 @@ function positionStairsRing() {
   stairsRing.style.transform = 'translate3d(' + Math.round(x-30) + 'px,' + Math.round(y-30) + 'px,0)';
   if (stairsRing.hidden) stairsRing.hidden = false;
 }
+
+const previousCamera=new THREE.Matrix4();
+THREE.DefaultLoadingManager.onProgress=()=>{dirty=true};
+window.addEventListener('resize',()=>{dirty=true});
+renderer.domElement.addEventListener('webglcontextrestored',()=>{dirty=true});
 function render() {
   requestAnimationFrame(render);
   positionStairsRing();
   if (departing || (state==='room' && !busy)) return;
+  camera.updateMatrix();
+  if(!dirty && !busy && previousCamera.equals(camera.matrix)) return;
+  dirty=false;
+  previousCamera.copy(camera.matrix);
   renderer.render(scene, camera);
 }
 render();
-// 首帧和两种模型就绪后再散开白光，避免模型在画面中突然出现。
-Promise.all([...initialModels, flowerReady]).then(() => {
-  requestAnimationFrame(() => requestAnimationFrame(() => {
-    $("#whiteFlash").style.opacity = "0";
-  }));
+// 花瓶与门牌独立加载，门和墙面就绪后显示走廊。
+Promise.all([...initialModels,...surfaces]).then(()=>{
+ requestAnimationFrame(()=>requestAnimationFrame(()=>{
+   const cover=$("#whiteFlash");
+   cover.style.opacity="0"; cover.style.pointerEvents="none"; cover.inert=true;
+   setTimeout(()=>cover.style.display="none",500);
+   window.dispatchEvent(new Event("hallReady"));
+ }));
 });
-</script>
-</body>
-</html>
-
-
-
-
+</script></body></html>
