@@ -1,0 +1,43 @@
+Sound effects from Mixkit, under the Mixkit Sound Effects Free License:
+https://mixkit.co/license/modal/sfxFree/
+
+lake-water.wav  - Water flowing ambience loop (asset 3126)
+water-swash.wav  - Swashing sea water (asset 1179)
+wooden-slide.wav - Wooden long sliding door (asset 191)
+wooden-door.wav  - Creaky door open (asset 195)
+soft-tap.wav     - On or off light switch tap (asset 2585)
+stair-creak.wav  - Wooden floorboard creak (asset 337)
+bowl-handle.wav  - Bowl handling (asset 1798)
+bowl-place.wav   - Bowl placed on table (asset 1799)
+page-turn.wav    - Page turn single (asset 1104)
+clay-bowl-place.wav - Bowl put in table (asset 2934)
+wrong-wood-tap.wav - Wood hammer put down (asset 837)
+eating-soft.wav - Hungry man eating (asset 2252)
+eating-crunch.wav - Chewing something crunchy (asset 2244)
+room-voices.wav - People indoors ambience (asset 2981)
+hearth-fire.wav - Campfire burning crackles (asset 1329)
+
+dining-han.wav, dining-tang.wav, dining-song.wav:
+20-second mixes of eating-soft.wav, eating-crunch.wav, clay-bowl-place.wav,
+and (Tang/Song only) room-voices.wav. The voices are filtered and kept low.
+Created by work/build_dining_audio.cjs; these are atmosphere designs, not historical recordings.
+
+Source collections:
+https://mixkit.co/free-sound-effects/water/
+https://mixkit.co/free-sound-effects/wood/
+https://mixkit.co/free-sound-effects/water/
+https://mixkit.co/free-sound-effects/click/
+https://mixkit.co/free-sound-effects/cooking/
+https://mixkit.co/free-sound-effects/paper/
+https://mixkit.co/free-sound-effects/tools/
+https://mixkit.co/free-sound-effects/eat/
+https://mixkit.co/free-sound-effects/voices/
+https://mixkit.co/free-sound-effects/fire/
+
+New pavilion field recordings from Mixkit (Mixkit Sound Effects Free License):
+dining-han-field.wav  - Eating and biting crunchy food (asset 118)
+dining-tang-field.wav - Hotel conversation and laughter with dining noise (asset 366)
+dining-song-field.wav - Very crowded pub or party loop (asset 360)
+hearth-fire-audible.wav - Loudness-adjusted version of Campfire burning crackles (asset 1329)
+dining-han-audible.wav - Loudness-adjusted version of Eating and biting crunchy food (asset 118)
+dining-tang-ancient.wav - Mix of Mixkit room-voices.wav filtered below speech clarity, eating-soft.wav, bowl-handle.wav, clay-bowl-place.wav, and bowl-place.wav; no intelligible words or modern dining field recording.

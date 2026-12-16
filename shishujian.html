@@ -1,0 +1,4477 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>器中有诗</title>
+<style>
+*{box-sizing:border-box}
+:root{
+  --ink:#34443a;
+  --muted:#727d6c;
+  --accent:#8e6550;
+  --paper:#eae7dc;
+}
+body{
+  margin:0;
+  background:var(--paper);
+  color:var(--ink);
+  font-family:"Songti SC","STSong","SimSun",serif;
+}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible{
+  outline:2px solid var(--accent);
+  outline-offset:5px;
+}
+button:disabled{cursor:default}
+[hidden]{display:none!important}
+.scene{
+  position:relative;
+  height:100svh;
+  min-height:760px;
+  overflow:hidden;
+  isolation:isolate;
+  background:
+    radial-gradient(ellipse at 50% 65%,#fbf8ee 0,transparent 65%),
+    linear-gradient(125deg,#deded1,#f0ece1 55%,#d6dacf);
+  transition:background 1s;
+}
+.scene::after{
+  content:"";
+  position:absolute;
+  inset:0;
+  z-index:15;
+  pointer-events:none;
+  box-shadow:inset 0 0 140px #485b4820;
+}
+header{
+  position:absolute;
+  top:0;left:5%;right:5%;
+  height:76px;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  border-bottom:1px solid #68735b35;
+  z-index:20;
+}
+.brand{font-size:17px;letter-spacing:4px}
+nav{display:flex;gap:12px}
+.text-button{
+  background:none;
+  border:0;
+  padding:10px;
+  font-size:15px;
+  letter-spacing:2px;
+}
+.intro{
+  position:absolute;
+  top:110px;left:0;right:0;
+  text-align:center;
+  z-index:5;
+  pointer-events:none;
+  transition:top 1s;
+}
+.eyebrow{
+  font-size:13px;
+  letter-spacing:7px;
+  color:var(--muted);
+}
+h1{
+  font-size:clamp(40px,5vw,62px);
+  font-weight:normal;
+  letter-spacing:14px;
+  margin:18px 0;
+  transition:font-size 1s;
+}
+.seal{
+  display:inline-block;
+  vertical-align:middle;
+  writing-mode:vertical-rl;
+  border:1px solid #994b3f;
+  color:#994b3f;
+  font-size:12px;
+  letter-spacing:2px;
+  padding:6px 3px;
+}
+#hint{
+  font-size:15px;
+  letter-spacing:2px;
+  color:var(--muted);
+  padding:0 18px;
+}
+.stage{
+  position:absolute;
+  inset:0;
+  z-index:3;
+  pointer-events:none;
+}
+.vessel{
+  position:absolute;
+  left:var(--position);
+  top:57%;
+  width:250px;
+  height:265px;
+  margin-left:-125px;
+  border:0;
+  background:none;
+  pointer-events:auto;
+  transition:
+    left 1.2s cubic-bezier(.22,.7,.2,1),
+    top 1.2s cubic-bezier(.22,.7,.2,1),
+    transform 1.2s cubic-bezier(.22,.7,.2,1),
+    opacity .65s,
+    filter .8s;
+}
+.vessel:hover{filter:brightness(1.08)}
+.object{
+  position:relative;
+  width:210px;
+  height:190px;
+  margin:auto;
+  filter:drop-shadow(0 20px 12px #35433535);
+}
+.object i{position:absolute;display:block}
+.name{display:block;font-size:30px;margin-top:14px}
+.category{
+  display:block;
+  color:var(--muted);
+  letter-spacing:3px;
+  font-size:14px;
+  margin-top:9px;
+}
+.ding .body{
+  top:63px;left:25px;width:160px;height:95px;
+  border-radius:15px 15px 55px 55px;
+  border:3px solid #626b4e;
+  background:
+    repeating-linear-gradient(90deg,transparent 0 14px,#b8ae6d20 14px 17px),
+    linear-gradient(100deg,#283c32,#7d8560 35%,#394b3c 68%,#1e3128);
+  box-shadow:inset 0 12px 3px #12291d77;
+}
+.ding .lid{
+  top:48px;left:21px;width:168px;height:26px;
+  border-radius:50%;
+  background:linear-gradient(#87916b,#314638);
+  border:2px solid #647451;
+  transition:transform 1s,opacity 1s;
+}
+.ding .lid::before{
+  content:"";
+  position:absolute;
+  left:73px;top:-10px;
+  width:21px;height:12px;
+  background:#586c4d;
+  border-radius:50%;
+}
+.handle{
+  top:27px;width:31px;height:52px;
+  border:8px solid #53654b;
+  border-radius:10px;
+}
+.handle.left{left:30px}
+.handle.right{right:30px}
+.leg{
+  top:140px;height:46px;width:16px;
+  background:linear-gradient(90deg,#293f31,#75805a);
+  border-radius:0 0 6px 6px;
+}
+.leg.left{left:51px;transform:rotate(10deg)}
+.leg.right{right:51px;transform:rotate(-10deg)}
+.bowl .body{
+  top:83px;left:5px;width:200px;height:92px;
+  border-radius:8% 8% 48% 48% / 15% 15% 95% 95%;
+  background:linear-gradient(105deg,#457e78,#c8d9be 35%,#89b2a2 62%,#3d716d);
+  box-shadow:inset 0 -8px 15px #2c6b6555;
+}
+.bowl .rim{
+  top:68px;left:5px;width:200px;height:43px;
+  border:5px solid #a7c2af;
+  border-radius:50%;
+  background:radial-gradient(ellipse,#668e81,#b9cfb8);
+  box-shadow:inset 0 9px 10px #335c5577;
+}
+.bowl .foot{
+  top:167px;left:76px;width:59px;height:15px;
+  background:#89af9a;
+  border-radius:0 0 40% 40%;
+}
+.zun .body{
+  top:57px;left:59px;width:95px;height:110px;
+  border-radius:20% 20% 40% 40%;
+  background:linear-gradient(100deg,#584c2c,#b4a16b 38%,#6f643c 70%,#403e26);
+}
+.zun .neck{
+  top:24px;left:58px;width:97px;height:73px;
+  clip-path:polygon(0 0,100% 0,73% 100%,27% 100%);
+  background:linear-gradient(100deg,#5e5531,#b8aa7b,#4e4c2e);
+}
+.zun .rim{
+  top:17px;left:53px;width:107px;height:24px;
+  border-radius:50%;
+  border:4px solid #a89e6c;
+  background:#514d32;
+}
+.zun .foot{
+  top:160px;left:59px;width:96px;height:23px;
+  border-radius:50%;
+  background:linear-gradient(#b4a46c,#504a2c);
+}
+.focused .intro{top:83px}
+.focused h1{font-size:34px;margin:10px 0}
+.focused .eyebrow{display:none}
+.focused .vessel:not(.selected){
+  opacity:0;
+  transform:scale(.55);
+  pointer-events:none;
+}
+.focused .vessel.selected{
+  left:50%;
+  top:calc(100% - 250px);
+  transform:scale(1.65);
+  transform-origin:center 75%;
+}
+.focused .selected .name,
+.focused .selected .category{visibility:hidden}
+.focused .selected .ding .lid{
+  transform:translate(-30px,-23px) rotate(-14deg);
+  opacity:.65;
+}
+#field{
+  position:absolute;
+  left:6%;right:6%;
+  top:190px;
+  height:calc(100% - 435px);
+  min-height:250px;
+  z-index:6;
+  pointer-events:none;
+}
+#effects{
+  position:absolute;
+  inset:0;
+  width:100%;height:100%;
+  pointer-events:none;
+  z-index:7;
+}
+.letter{
+  position:absolute;
+  left:0;top:0;
+  width:44px;height:48px;
+  padding:0;
+  border:0;
+  background:none;
+  pointer-events:auto;
+  will-change:transform;
+  user-select:none;
+  touch-action:manipulation;
+  transition:color .2s,opacity .3s,text-shadow .3s;
+}
+.letter.related{
+  color:var(--accent)!important;
+  text-shadow:0 0 12px color-mix(in srgb,var(--accent) 25%,transparent);
+}
+.letter.keyword{font-weight:bold}
+.letter::after{
+  content:attr(data-character);
+  position:absolute;
+  left:0;right:0;top:32px;
+  transform:scaleY(-.5);
+  opacity:0;
+  pointer-events:none;
+  color:#b18b43;
+  filter:blur(.5px);
+  transition:opacity .25s;
+}
+.wine .letter.related::after{opacity:.18}
+#reader{
+  position:absolute;
+  z-index:9;
+  top:315px;
+  left:50%;
+  transform:translateX(-50%);
+  width:min(590px,88%);
+  max-height:calc(100% - 535px);
+  min-height:150px;
+  overflow:auto;
+  text-align:center;
+  padding:6px 24px 18px;
+  background:linear-gradient(#eeeadef5,#eeeadecc);
+  scrollbar-width:thin;
+}
+#poemTitle{
+  font-weight:normal;
+  font-size:22px;
+  margin:12px 0;
+}
+#poemAuthor{
+  font-size:14px;
+  color:var(--muted);
+  letter-spacing:2px;
+}
+#poemText{
+  font-size:19px;
+  line-height:2.1;
+}
+#poemText p{margin:0}
+mark{
+  color:var(--accent);
+  background:none;
+  font-weight:bold;
+}
+#explanation{
+  font-size:15px;
+  line-height:1.9;
+  text-align:left;
+  border-top:1px solid #737b6530;
+  padding-top:12px;
+  margin-top:12px;
+}
+#nextPoem{color:var(--accent)}
+#completed{
+  position:absolute;
+  top:35%;
+  left:10%;right:10%;
+  z-index:9;
+  text-align:center;
+}
+#completed h2{
+  font-size:28px;
+  font-weight:normal;
+  letter-spacing:5px;
+}
+#completed p{color:var(--muted);line-height:1.8}
+footer{
+  position:absolute;
+  bottom:20px;left:5%;right:5%;
+  display:flex;
+  justify-content:space-between;
+  gap:12px;
+  padding-top:16px;
+  border-top:1px solid #68735b35;
+  z-index:20;
+  color:var(--muted);
+  font-size:13px;
+  letter-spacing:2px;
+}
+dialog{
+  width:min(600px,90vw);
+  max-height:80svh;
+  padding:28px;
+  border:1px solid #929987;
+  background:#efebdf;
+  color:var(--ink);
+}
+dialog::backdrop{
+  background:#263a3280;
+  backdrop-filter:blur(5px);
+}
+dialog h2{font-weight:normal;letter-spacing:5px}
+#closeLibrary{float:right}
+#poemList button{
+  display:block;
+  width:100%;
+  text-align:left;
+  padding:14px 0;
+  background:none;
+  border:0;
+  border-bottom:1px solid #b4b8aa;
+  font-size:17px;
+}
+#poemList small{
+  display:block;
+  margin-top:6px;
+  color:var(--muted);
+  line-height:1.6;
+}
+@media(max-width:600px){
+  header{height:65px}
+  .brand{font-size:14px;letter-spacing:1px}
+  nav{gap:0}
+  .text-button{font-size:14px;padding:9px}
+  .intro{top:112px}
+  h1{letter-spacing:8px}
+  #hint{letter-spacing:1px;font-size:14px}
+  .vessel{
+    transform:scale(.64);
+    transform-origin:center 70%;
+    top:55%;
+  }
+  .focused .vessel.selected{
+    top:calc(100% - 235px);
+    transform:scale(1.25);
+  }
+  #field{
+    left:2%;right:2%;
+    top:175px;
+    height:calc(100% - 425px);
+  }
+  #reader{
+    top:300px;
+    max-height:calc(100% - 510px);
+    padding-left:16px;
+    padding-right:16px;
+  }
+  #poemText{font-size:17px}
+  #explanation{font-size:14px}
+  footer{font-size:11px;letter-spacing:0}
+}
+@media(prefers-reduced-motion:reduce){
+  *,*::before,*::after{
+    transition-duration:.01ms!important;
+    animation-duration:.01ms!important;
+  }
+}
+</style>
+<style>
+  @font-face {
+    font-family: "xinjinhua-page";
+    src: local("xinjinhua"), url("./fonts/xinjinhua.ttf") format("truetype");
+  }
+  body {
+    font-family: "xinjinhua-page", "xinjinhua", "Noto Serif CJK SC", "Songti SC", serif !important;
+  }
+  header nav, header nav *, header nav *::before, header nav *::after {
+    font-family: "STKaiti", "KaiTi", serif !important;
+  }
+</style>
+<style>
+  html {
+    cursor: url("./images/cursor.png") 0 0, auto;
+  }
+
+  a, button, .start-ui {
+    cursor: url("./images/cursor.png") 0 0, pointer;
+  }
+</style>
+<link rel="stylesheet" href="./corridor-plaque.css">
+</head>
+
+<body>
+<svg width="0" height="0" aria-hidden="true" style="position:absolute">
+  <filter id="archiveRipple" x="-8%" y="-8%" width="116%" height="116%">
+    <feturbulence type="fractalNoise" baseFrequency=".012 .025"
+      numOctaves="2" seed="5" result="ripples"/>
+    <fedisplacementmap id="archiveDisplacement" in="SourceGraphic"
+      in2="ripples" scale="0" xChannelSelector="R" yChannelSelector="G"/>
+  </filter>
+</svg>
+<dialog id="verseGuide" aria-label="诗书间引导">
+  <button type="button"><img src="./images/ui-elements-no-text/panels/tooltip-scroll.png" alt="">
+    <span aria-live="polite">昨夜风雨翻窗，吹散了满卷诗。<br>听，书架上那几件器物，竟在低声吟诗……</span>
+    <small>继续</small>
+  </button>
+</dialog>
+<div id="verseTip" role="status" hidden></div>
+<div class="scene" id="scene">
+  <header>
+    <nav>
+      <button class="text-button" id="openLibrary">诗目</button>
+      <button class="text-button" id="back" hidden>返回房间</button>
+      <button class="text-button" id="corridorReturn" type="button">返回走廊</button>
+    </nav>
+  </header>
+
+  <div class="intro">
+    <p class="eyebrow">一器藏千年 · 一字见人间</p>
+    <h1>器中有诗 <span class="seal">知味</span></h1>
+    <p id="hint" aria-live="polite">
+      轻触一器，唤醒藏在其中的诗。
+    </p>
+  </div>
+
+  <div class="stage">
+    <button class="vessel" data-kind="0"
+      style="--position:23%;--home-x:24%;--home-y:25%;--home-width:235px;--home-height:190px" aria-label="鼎，进入炊具诗词">
+      <div class="object ding" aria-hidden="true">
+        <i class="handle left"></i>
+        <i class="handle right"></i>
+        <i class="leg left"></i>
+        <i class="leg right"></i>
+        <i class="body"></i>
+        <i class="lid"></i>
+      </div>
+      <span class="name">鼎</span>
+      <span class="category">炊具 · 釜与铛</span>
+    </button>
+
+    <button class="vessel" data-kind="1"
+      style="--position:50%;--home-x:24%;--home-y:47%;--home-width:220px;--home-height:165px" aria-label="碗，进入食具诗词">
+      <div class="object bowl" aria-hidden="true">
+        <i class="foot"></i>
+        <i class="body"></i>
+        <i class="rim"></i>
+      </div>
+      <span class="name">碗</span>
+      <span class="category">食具 · 碗盘与箸</span>
+    </button>
+
+    <button class="vessel" data-kind="2"
+      style="--position:77%;--home-x:24%;--home-y:71%;--home-width:230px;--home-height:190px" aria-label="樽，进入酒器诗词">
+      <div class="object zun" aria-hidden="true">
+        <i class="foot"></i>
+        <i class="body"></i>
+        <i class="neck"></i>
+        <i class="rim"></i>
+      </div>
+      <span class="name">樽</span>
+      <span class="category">酒器 · 杯樽与壶</span>
+    </button>
+  </div>
+
+  <div id="field" aria-label="散字区域，点击文字拼诗"></div>
+  <canvas id="effects" aria-hidden="true"></canvas>
+
+  <section id="reader" hidden aria-label="诗词节选与器物解释">
+    <h2 id="poemTitle"></h2>
+    <p id="poemAuthor"></p>
+    <div id="poemText"></div>
+    <p id="explanation"></p>
+    <button class="text-button" id="nextPoem">
+      收下此诗，再寻一首
+    </button>
+  </section>
+
+  <section id="completed" hidden>
+    <h2>此器中的诗，已与你相逢</h2>
+    <p>可以返回选择另一件器物，也可以重新游览。</p>
+    <div class="completed-actions">
+      <button class="text-button" id="completedReturn">返回房间</button>
+      <button class="text-button" id="restart">重新游览此器</button>
+    </div>
+  </section>
+
+  <footer>
+    <span id="status">炊 · 食 · 饮</span>
+    <span id="progress">八首诗作 · 器物入诗</span>
+  </footer>
+</div>
+
+<dialog id="library" aria-label="诗目">
+  <button class="text-button" id="closeLibrary" aria-label="关闭诗目">×</button>
+
+  <p>每篇节选均含器具词。已读的诗可以随时重温。</p>
+  <div id="poemList"></div>
+<small style="display:block;font-size:11px;overflow-wrap:anywhere">“Meditation Impromptu 01” Kevin MacLeod (incompetech.com) · CC BY 4.0 https://creativecommons.org/licenses/by/4.0/ · https://www.incompetech.com/music/royalty-free/index.html?isrc=USUAN1100163</small></dialog>
+
+<script>
+window.inkSound=(()=>{
+ const beds=[new Audio('./voice/piano32.mp3'),new Audio('./sounds/2393.wav')];
+ const tap=new Audio('./sounds/soft-tap.wav'),paper=new Audio('./sounds/page-turn.wav');
+ let reading=false,fade,hover=-500,away=false;
+ for(const a of beds){a.volume=0;a.loop=true}
+ function start(){
+   if(away||document.hidden)return;
+   for(const a of beds)if(a.paused)a.play().catch(()=>{});
+ }
+ function duck(on){
+   reading=on;cancelAnimationFrame(fade);
+   const initial=beds.map(a=>a.volume),target=on?[.085,.063]:[.32,.17],t=performance.now();
+   function tick(now){
+     const k=Math.max(0,Math.min(1,(now-t)/(on?320:1700)));
+     beds.forEach((a,i)=>a.volume=initial[i]+(target[i]-initial[i])*k);
+     if(k<1)fade=requestAnimationFrame(tick);
+   }
+   fade=requestAnimationFrame(tick);
+ }
+ function hit(src,volume,rate=1){
+   if(document.hidden||away)return;
+   const a=src.cloneNode();a.volume=volume;a.playbackRate=rate;
+   a.play().catch(()=>{});
+ }
+ const rollBack=new Audio('./sounds/scroll-return.wav');
+ const unfold=new Audio('./sounds/scroll-unfold.wav');
+ unfold.preload='auto';unfold.volume=.85;
+ function roll(opening){
+   const a=opening?unfold:rollBack;
+   unfold.pause();rollBack.pause();a.currentTime=0;
+   if(!opening){a.volume=.5;a.playbackRate=.89}
+   a.play().catch(err=>{if(err.name!=='AbortError')console.warn('卷轴音效',err)});
+ }
+ function fx(key){
+   if(key==='unroll'||key==='rewind')return roll(key==='unroll');
+   if(key==='burst'){
+     hit(paper,.36,.86);
+     setTimeout(()=>hit(paper,.21,1.12),270);
+   }else if(key==='hover'&&performance.now()-hover>185){
+     hover=performance.now();hit(paper,.165,1.75);
+   }else if(key==='gather')hit(paper,.25,1.22);
+   else if(key==='catalogue'||key==='all')hit(paper,.18);
+ }
+ document.addEventListener('click',e=>{
+   if(e.target.closest('button:not(.letter),a,[role="button"]'))hit(tap,.22);
+ },true);
+ for(const event of ['pointerdown','keydown','click'])document.addEventListener(event,start,true);
+ function stop(){away=true;beds.forEach(a=>a.pause())}
+ function resume(){away=false;start();duck(reading)}
+ document.addEventListener('visibilitychange',()=>document.hidden?stop():resume());
+ window.addEventListener('pagehide',stop);window.addEventListener('pageshow',resume);
+ resume();return {fx,duck};
+})();
+</script>
+
+<script>
+/* 每个入口代表一类器具。所有展示节选都明确含器具词。 */
+const poems = [
+  {
+    id:"qibu",
+    kind:0,
+    title:"七步诗",
+    author:"曹植",
+    era:"魏",
+    words:["釜"],
+    lines:["萁在釜下燃","豆在釜中泣"],
+    explanation:
+      "釜是烹煮食物的器具。诗中写豆在釜内受煮、豆萁在釜下燃烧，借此寄托同根相煎的悲意。本页采用六句本中的一联。"
+  },
+  {
+    id:"zhurou",
+    kind:0,
+    title:"猪肉颂",
+    author:"苏轼",
+    era:"宋",
+    words:["铛"],
+    lines:["净洗铛，少著水","柴头罨烟焰不起"],
+    explanation:
+      "铛在这里指烹调用的锅。洗锅、少加水、控制火候，构成具体的烹煮过程，因此归入炊具。"
+  },
+  {
+    id:"minnong",
+    kind:1,
+    title:"悯农·其二",
+    author:"李绅",
+    era:"唐",
+    words:["盘"],
+    lines:["谁知盘中餐","粒粒皆辛苦"],
+    explanation:
+      "盘是盛放食物的器具。诗从眼前盘中的饭食，写到每一粒粮食背后的耕作辛劳。"
+  },
+  {
+    id:"xinglu",
+    kind:1,
+    title:"行路难·其一",
+    author:"李白",
+    era:"唐",
+    words:["杯","箸"],
+    lines:["停杯投箸不能食","拔剑四顾心茫然"],
+    explanation:
+      "箸就是筷子。“停杯投箸”写诗人放下酒杯与筷子，即使面对宴席也无法进食，动作中显出失意与茫然。"
+  },
+  {
+    id:"liangzhou",
+    kind:2,
+    title:"凉州词·其一",
+    author:"王翰",
+    era:"唐",
+    words:["杯"],
+    lines:["葡萄美酒夜光杯","欲饮琵琶马上催"],
+    explanation:
+      "夜光杯是诗中盛酒的杯。美酒、酒杯与琵琶声共同构成边塞宴饮的场景。"
+  },
+  {
+    id:"jiangjin",
+    kind:2,
+    title:"将进酒",
+    author:"李白",
+    era:"唐",
+    words:["樽"],
+    lines:["人生得意须尽欢","莫使金樽空对月"],
+    explanation:
+      "樽是酒器。“金樽空对月”把酒器、月色和人生感慨联系起来，表达及时尽欢的情绪。"
+  },
+  {
+    id:"yuexia",
+    kind:2,
+    title:"月下独酌·其一",
+    author:"李白",
+    era:"唐",
+    words:["壶"],
+    lines:["花间一壶酒","独酌无相亲"],
+    explanation:
+      "壶是盛酒器具。一壶酒与独饮之人相伴，花间的美景也映出了无人相亲的孤独。"
+  }
+];
+
+const scene = document.querySelector("#scene");
+const field = document.querySelector("#field");
+const reader = document.querySelector("#reader");
+const completed = document.querySelector("#completed");
+const hint = document.querySelector("#hint");
+const back = document.querySelector("#back");
+const library = document.querySelector("#library");
+const canvas = document.querySelector("#effects");
+const context = canvas.getContext("2d");
+const vessels = [...document.querySelectorAll(".vessel")];
+const reduced = matchMedia("(prefers-reduced-motion: reduce)");
+
+const themes = [
+  {
+    name:"鼎",
+    label:"炊具 · 釜与铛",
+    accent:"#986b4c",
+    color:[151,111,80]
+  },
+  {
+    name:"碗",
+    label:"食具 · 碗盘与箸",
+    accent:"#3b8179",
+    color:[67,139,128]
+  },
+  {
+    name:"樽",
+    label:"酒器 · 杯樽与壶",
+    accent:"#a37636",
+    color:[171,122,54]
+  }
+];
+
+let particles = [];
+let effects = [];
+let currentKind = -1;
+let currentPoem = null;
+let mode = "idle";
+const verseGuide=document.getElementById('verseGuide');
+const verseTip=document.getElementById('verseTip');
+const shownVerseTips=new Set();
+verseGuide.querySelector('button').onclick=()=>{
+  if(verseGuide.dataset.step==='find'){verseGuide.close();return}
+  verseGuide.dataset.step='find';
+  verseGuide.querySelector('span').innerHTML='原来，散落的字都躲进了器物里。<br>点一点书架上的器物，把诗句找回来吧。';
+  verseGuide.querySelector('small').textContent='去寻字';
+};
+verseGuide.showModal();
+function showVerseTip(text=''){
+  if(text && shownVerseTips.has(text))return;
+  if(text)shownVerseTips.add(text);
+  verseTip.hidden=!text;
+  verseTip.textContent=text;
+}
+let generation = 0;
+let hovered = null;
+let lastFrame = 0;
+let lastEffect = 0;
+let resizeTimer;
+let fieldBox;
+let pointer = {x:-9999,y:-9999};
+const readPoems = new Set();
+
+function random(min,max){
+  return min + Math.random() * (max-min);
+}
+
+function shuffle(array){
+  for(let i=array.length-1;i>0;i--){
+    const j=Math.floor(Math.random()*(i+1));
+    [array[i],array[j]]=[array[j],array[i]];
+  }
+  return array;
+}
+
+function delay(ms){
+  return new Promise(resolve=>setTimeout(resolve,ms));
+}
+
+function updateGeometry(){
+  const ratio=Math.min(devicePixelRatio||1,2);
+  canvas.width=Math.round(scene.clientWidth*ratio);
+  canvas.height=Math.round(scene.clientHeight*ratio);
+  context.setTransform(ratio,0,0,ratio,0,0);
+  fieldBox=field.getBoundingClientRect();
+}
+
+function localOrigin(){
+  const object=vessels[currentKind]
+    .querySelector(".object").getBoundingClientRect();
+  const area=field.getBoundingClientRect();
+
+  return {
+    x:object.left+object.width/2-area.left-22,
+    y:object.top+object.height*.3-area.top-24
+  };
+}
+
+/* 每个字独立随机落点，不按诗句形成小群。 */
+function randomPositions(count){
+  const width=Math.max(1,field.clientWidth-48);
+  const height=Math.max(1,field.clientHeight-54);
+  const positions=[];
+
+  for(let index=0;index<count;index++){
+    let chosen;
+    let distance=-1;
+
+    for(let attempt=0;attempt<24;attempt++){
+      const candidate={
+        x:random(4,width),
+        y:random(4,height)
+      };
+
+      const nearest=positions.length
+        ? Math.min(...positions.map(point=>
+            Math.hypot(point.x-candidate.x,point.y-candidate.y)))
+        : Infinity;
+
+      if(nearest>distance){
+        chosen=candidate;
+        distance=nearest;
+      }
+    }
+    positions.push(chosen);
+  }
+  return positions;
+}
+
+function updateProgress(){
+  if(currentKind<0){
+    document.querySelector("#progress").textContent=
+      "八首诗作 · 器物入诗";
+    return;
+  }
+
+  const entries=poems.filter(poem=>poem.kind===currentKind);
+  const count=entries.filter(poem=>readPoems.has(poem.id)).length;
+
+  document.querySelector("#progress").textContent=
+    "已读 "+count+" / "+entries.length;
+}
+
+function setHover(particle){
+  if(hovered===particle)return;
+  hovered=particle;
+  if(particle&&mode==='floating')playPoetrySound('hover');
+
+  particles.forEach(item=>{
+    item.node.classList.toggle(
+      "related",
+      Boolean(particle&&item.poem.id===particle.poem.id)
+    );
+  });
+}
+
+function makeCharacters(entries){
+  particles=[];
+  field.replaceChildren();
+
+  const letters=[];
+  entries.forEach(poem=>{
+    poem.lines.forEach((line,row)=>{
+      const clean=[...line].filter(char=>!/[，。！？、；：]/.test(char));
+      clean.forEach((character,column)=>{
+        letters.push({
+          poem,character,row,column
+        });
+      });
+    });
+  });
+
+  shuffle(letters);
+  const positions=randomPositions(letters.length);
+  const origin=localOrigin();
+  const now=performance.now();
+
+  letters.forEach((item,index)=>{
+    const node=document.createElement("button");
+    const keyword=item.poem.words.includes(item.character);
+
+    node.className="letter"+(keyword?" keyword":"");
+    node.textContent=item.character;
+    node.dataset.character=item.character;
+    node.style.fontSize=(keyword?31:random(23,28))+"px";
+    node.style.color=keyword
+      ? themes[currentKind].accent
+      : "#4c5c4d";
+    node.setAttribute(
+      "aria-label",
+      item.character+"，点击查看所属诗句"
+    );
+
+    const particle={
+      ...item,node,keyword,
+      x:origin.x,y:origin.y,
+      from:{...origin},
+      target:positions[index],
+      start:now+index*18,
+      duration:reduced.matches?0:random(1400,2100),
+      phase:random(0,Math.PI*2),
+      rotation:random(-13,13),
+      opacity:random(.72,1),
+      opacityNow:0
+    };
+
+    node.onclick=()=>assemble(item.poem.id);
+    node.onpointerenter=()=>setHover(particle);
+    node.onpointerleave=()=>{
+      if(hovered===particle)setHover(null);
+    };
+    node.onfocus=()=>setHover(particle);
+    node.onblur=()=>{
+      if(hovered===particle)setHover(null);
+    };
+
+    particles.push(particle);
+    field.append(node);
+  });
+}
+
+// The torn paper extends beyond the character itself; accept clicks near its edge too.
+field.addEventListener("click",event=>{
+  if(mode!=="floating"||event.target.closest(".letter"))return;
+  const box=field.getBoundingClientRect();
+  const x=event.clientX-box.left,y=event.clientY-box.top;
+  const nearest=particles.reduce((best,particle)=>{
+    const distance=Math.hypot(x-particle.x-22,y-particle.y-24);
+    return distance<best.distance?{particle,distance}:best;
+  },{particle:null,distance:Infinity});
+  if(nearest.distance<=34)assemble(nearest.particle.poem.id);
+});
+
+function showUnread(){
+  generation++;
+  reader.hidden=true;
+  completed.hidden=true;
+  currentPoem=null;
+  pointer={x:-9999,y:-9999};
+  setHover(null);
+
+  const unread=poems.filter(poem=>
+    poem.kind===currentKind&&!readPoems.has(poem.id)
+  );
+
+  if(!unread.length){
+    showVerseTip();
+  scene.classList.remove("scroll-awaiting");
+  mode="complete";
+  playPoetrySound('all');
+    particles=[];
+    field.replaceChildren();
+    completed.hidden=false;
+    hint.textContent="这一器的诗，已经读完。";
+    updateProgress();
+    return;
+  }
+
+  mode="floating";
+  makeCharacters(unread);
+  playPoetrySound('burst');
+  showVerseTip('随机点一个字　拼出诗句');
+  updateProgress();
+}
+
+async function enterVessel(kind,poemId=null){
+  const ticket=++generation;
+  scene.classList.remove("reading-reveal","reading-open");
+  currentKind=kind;
+  currentPoem=null;
+  showVerseTip();
+  scene.classList.remove("scroll-awaiting");
+  mode="entering";
+  playPoetrySound('vessel',kind);
+  particles=[];
+  effects=[];
+  field.replaceChildren();
+  reader.hidden=true;
+  completed.hidden=true;
+  setHover(null);
+
+  scene.classList.add("focused");
+  scene.classList.toggle("wine",kind===2);
+  scene.style.setProperty("--accent",themes[kind].accent);
+  back.hidden=false;
+
+  vessels.forEach((vessel,index)=>{
+    const selected=index===kind;
+    vessel.classList.toggle("selected",selected);
+    vessel.disabled=!selected;
+    vessel.tabIndex=selected?0:-1;
+  });
+
+  hint.textContent=themes[kind].label+"，文字将从器中醒来。";
+  document.querySelector("#status").textContent=themes[kind].label;
+  updateProgress();
+
+  await delay(reduced.matches?0:1200);
+  if(ticket!==generation)return;
+
+  updateGeometry();
+
+  if(poemId){
+    mode="floating";
+    makeCharacters(poems.filter(poem=>poem.id===poemId));
+    assemble(poemId);
+  }else{
+    showUnread();
+  }
+}
+
+function renderReading(poem){
+  document.querySelector("#poemTitle").textContent=poem.title;
+  document.querySelector("#poemAuthor").textContent=
+    poem.era+" · "+poem.author+" · 节选";
+
+  const text=document.querySelector("#poemText");
+  text.replaceChildren();
+
+  poem.lines.forEach((line,index)=>{
+    const paragraph=document.createElement("p");
+
+    [...line].forEach(character=>{
+      const node=document.createElement(
+        poem.words.includes(character)?"mark":"span"
+      );
+      node.textContent=character;
+      paragraph.append(node);
+    });
+
+    paragraph.append(index===poem.lines.length-1?"。":"，");
+    text.append(paragraph);
+  });
+
+  document.querySelector("#explanation").textContent=poem.explanation;
+  document.querySelector("#nextPoem").textContent=
+    readPoems.has(poem.id)?"返回未读诗句":"收下此诗，再寻一首";
+}
+
+const storyFull = {
+  "qibu": {
+    "lines": [
+      "煮豆持作羹，",
+      "漉菽以为汁。",
+      "萁在釜下燃，",
+      "豆在釜中泣。",
+      "本是同根生，",
+      "相煎何太急？"
+    ],
+    "scene": "images/qibu-scene.png",
+    "full": true
+  },
+  "zhurou": {
+    "lines": [
+      "净洗铛，少著水，",
+      "柴头罨烟焰不起。",
+      "待他自熟莫催他，",
+      "火候足时他自美。",
+      "黄州好猪肉，",
+      "价贱如泥土。",
+      "贵者不肯吃，",
+      "贫者不解煮。"
+    ],
+    "scene": "images/zhurou-scene.png"
+  },
+  "xishan": {
+    "lines": [
+      "斯须炒成满室香，",
+      "便酌砌下金沙水。",
+      "骤雨松声入鼎来，",
+      "白云满碗花徘徊。",
+      "悠扬喷鼻宿酲散，",
+      "清峭彻骨烦襟开。",
+      "阳崖阴岭各殊气，",
+      "未若竹下莓苔地。"
+    ],
+    "scene": "images/xishan-scene.png"
+  },
+  "shiyuan": {
+    "lines": [
+      "我今贫病长苦饥，",
+      "分无玉碗捧蛾眉。",
+      "且学公家作茗饮，",
+      "砖炉石铫行相随。"
+    ],
+    "scene": "images/shiyuan-scene.png"
+  },
+  "minnong": {
+    "lines": [
+      "锄禾日当午，",
+      "汗滴禾下土。",
+      "谁知盘中餐，",
+      "粒粒皆辛苦。"
+    ],
+    "scene": "images/minnong-scene.png",
+    "full": true
+  },
+  "xinglu": {
+    "lines": [
+      "金樽清酒斗十千，",
+      "玉盘珍羞直万钱。",
+      "停杯投箸不能食，",
+      "拔剑四顾心茫然。",
+      "欲渡黄河冰塞川，",
+      "将登太行雪满山。",
+      "闲来垂钓碧溪上，",
+      "忽复乘舟梦日边。"
+    ],
+    "scene": "images/xinglu-scene.png"
+  },
+  "kezhong": {
+    "lines": [
+      "兰陵美酒郁金香，",
+      "玉碗盛来琥珀光。",
+      "但使主人能醉客，",
+      "不知何处是他乡。"
+    ],
+    "scene": "images/kezhong-scene.png",
+    "full": true
+  },
+  "dadong": {
+    "lines": [
+      "有饛簋飧，",
+      "有捄棘匕。",
+      "周道如砥，",
+      "其直如矢。",
+      "君子所履，",
+      "小人所视。",
+      "睠言顾之，",
+      "潸焉出涕。"
+    ],
+    "scene": "images/dadong-scene.png"
+  },
+  "liangzhou": {
+    "lines": [
+      "葡萄美酒夜光杯，",
+      "欲饮琵琶马上催。",
+      "醉卧沙场君莫笑，",
+      "古来征战几人回？"
+    ],
+    "scene": "images/liangzhou-scene.png",
+    "full": true
+  },
+  "jiangjin": {
+    "lines": [
+      "人生得意须尽欢，",
+      "莫使金樽空对月。",
+      "天生我材必有用，",
+      "千金散尽还复来。",
+      "烹羊宰牛且为乐，",
+      "会须一饮三百杯。"
+    ],
+    "scene": "images/jiangjin-scene.png"
+  },
+  "yuexia": {
+    "lines": [
+      "花间一壶酒，",
+      "独酌无相亲。",
+      "举杯邀明月，",
+      "对影成三人。",
+      "月既不解饮，",
+      "影徒随我身。",
+      "暂伴月将影，",
+      "行乐须及春。"
+    ],
+    "scene": "images/yuexia-scene.png"
+  },
+  "juaner": {
+    "lines": [
+      "陟彼崔嵬，",
+      "我马虺隤。",
+      "我姑酌彼金罍，",
+      "维以不永怀。",
+      "陟彼高冈，",
+      "我马玄黄。",
+      "我姑酌彼兕觥，",
+      "维以不永伤。"
+    ],
+    "scene": "images/juaner-scene.png"
+  }
+};
+const storyIds = new Set(Object.keys(storyFull));
+// 器物中心和取景宽度，均相对原始画面。
+const detailFrames=new Map();
+const detailCrops={
+  qibu:[.30,.61,.47], zhurou:[.49,.60,.46], xishan:[.42,.70,.27], shiyuan:[.58,.48,.28],
+  minnong:[.29,.70,.59], xinglu:[.425,.80,.20], kezhong:[.51,.57,.25], dadong:[.28,.56,.53],
+  liangzhou:[.34,.54,.19], jiangjin:[.48,.68,.30], yuexia:[.16,.69,.17], juaner:[.33,.45,.12]
+};
+function detailLines(text){
+  const parts=text.match(/[^，。！？；：]+[，。！？；：]?[”’]?/g)||[];
+  const rows=[];
+  let prefix='';
+  for(const part of parts){
+    if((part.match(/\p{Script=Han}/gu)||[]).length<=3){
+      if(rows.length)rows[rows.length-1]+=part;
+      else prefix+=part;
+    }else{
+      rows.push(prefix+part);
+      prefix='';
+    }
+  }
+  return rows.length?rows.join('\n'):text;
+}
+function prepareDetail(scroll,poem){
+  const caption=scroll.querySelector('.qibu-caption');
+  let note=caption.querySelector('.vessel-detail');
+  if(!note){
+    note=document.createElement('div');
+    note.className='vessel-detail';
+    note.innerHTML='<span class="detail-photo"><img alt=""></span><div><b></b><p></p></div>';
+    caption.append(note);
+    const fit=()=>{
+      const scale=Math.min(1,scroll.clientHeight*.685/caption.offsetHeight);
+      if(scale>0)caption.style.setProperty('--caption-scale',scale);
+    };
+    const observer=new ResizeObserver(fit);
+    observer.observe(scroll);
+    observer.observe(caption);
+  }
+  note.querySelector('b').textContent=poem.artifact.replace(/\s*·\s*/, '\u2002');
+  note.querySelector('p').textContent=detailLines(poem.definition);
+  const photo=note.querySelector('.detail-photo img');
+  const [cx,cy,span]=detailCrops[poem.id];
+  const video=scroll.querySelector('.story-video');
+  const ticket=Symbol();
+  photo.captureTicket=ticket;
+  photo.alt=poem.artifact.split(' · ')[0];
+  // Keep the illustration visible until a decoded video frame is ready.
+  photo.style.cssText='width:'+100/span+'%;left:'+(50-100*cx/span)+'%;top:50%;transform:translateY(-'+100*cy+'%)';
+  photo.src=storyFull[poem.id].scene;
+  video.onplaying=()=>{
+    video.onplaying=null;
+    function snapshot(){
+      if(photo.captureTicket!==ticket||video.readyState<2)return;
+      const w=video.videoWidth,h=video.videoHeight;
+      const side=Math.min(w*span,h);
+      const x=Math.max(0,Math.min(w-side,cx*w-side/2));
+      const y=Math.max(0,Math.min(h-side,cy*h-side/2));
+      const tile=document.createElement('canvas');
+      tile.width=tile.height=240;
+      const ctx=tile.getContext('2d',{willReadFrequently:true});
+      ctx.drawImage(video,x,y,side,side,0,0,240,240);
+      try{
+        const pixels=ctx.getImageData(0,0,240,240).data;
+        let min=255,max=0;
+        for(let i=0;i<pixels.length;i+=32){
+          min=Math.min(min,pixels[i]);max=Math.max(max,pixels[i]);
+        }
+        if(max-min<32)return;
+        const frame=tile.toDataURL('image/jpeg',.94);
+        detailFrames.set(poem.id,frame);
+        photo.src=frame;
+        photo.removeAttribute('style');
+      }catch(error){if(error.name!=='SecurityError')throw error}
+    }
+    if(video.requestVideoFrameCallback)video.requestVideoFrameCallback(snapshot);
+    else requestAnimationFrame(snapshot);
+  };
+}
+function configureStoryScroll(poem){
+  const scroll=document.querySelector('#qibuScroll');
+  const caption=scroll.querySelector('.qibu-caption');
+  const linesBox=caption.querySelector('.poem-lines');
+  const config=storyFull[poem.id];
+  scroll.dataset.poem=poem.id;
+  scroll.dataset.audioStarted='false';
+  scroll.setAttribute('aria-label',poem.title+'画卷');
+  scroll.classList.toggle('long-poem',config.lines.length>=8);
+  caption.querySelector('strong').textContent=poem.title+(config.full?'':'（节选）');
+  caption.querySelector('small').textContent=poem.era+' · '+poem.author;
+  scroll.querySelectorAll('.scroll-scene,.scene-poet-layer,.fire-texture,.painting-steam-layer,.painting-object-layer,.painting-foliage-layer').forEach(image=>image.src=config.scene);
+  const video=scroll.querySelector('.story-video');
+  video.pause();video.hidden=true;scroll.classList.remove('video-active');
+  const videoPath='images/'+poem.id+'-scene-video.mp4';
+  video.dataset.poem=poem.id;
+  if(!video.src.endsWith('/'+videoPath))video.src=videoPath;
+  prepareDetail(scroll,poem);
+  video.load();
+  scroll.querySelector('.qibu-poet').setAttribute('aria-label','点击'+poem.author+'听他说话');
+  const clean=line=>line.replace(/[，。！？、；：]/g,'');
+  const targets=poem.lines.map(clean);
+  linesBox.replaceChildren();
+  config.lines.forEach(fullLine=>{
+    const line=document.createElement('span');
+    line.className='qibu-line';
+    const row=targets.indexOf(clean(fullLine));
+    if(row>=0){
+      line.classList.add('target-line');
+      line.dataset.row=String(row);
+      for(const character of fullLine){
+        if(/[，。！？、；：]/.test(character)){line.append(document.createTextNode(character));continue;}
+        const span=document.createElement('span');span.textContent=character;
+        if(poem.words.includes(character))span.classList.add('artifact-word');
+        line.append(span);
+      }
+    }else{
+      for(const character of fullLine){
+        if(poem.words.includes(character)){
+          const span=document.createElement('span');span.className='artifact-word';span.textContent=character;line.append(span);
+        }else line.append(document.createTextNode(character));
+      }
+    }
+    linesBox.append(line);
+  });
+  linesBox.scrollTop=0;
+  return caption;
+}
+
+async function assemble(id){
+  if(mode!=="floating")return;
+  const poem=poems.find(item=>item.id===id);
+  if(!poem)return;
+
+  const ticket=++generation;
+  scene.classList.remove("reading-reveal","reading-open");
+  currentPoem=poem;
+  showVerseTip();
+  mode="assembling";
+  playPoetrySound('gather');
+  effects=[];
+  pointer={x:-9999,y:-9999};
+  setHover(null);
+
+  const selected=particles.filter(p=>p.poem.id===id);
+  renderReading(poem);
+  const lineContent=line=>line.replace(/[，。！？、；：]/g,"");
+  const paragraphs=[...document.querySelectorAll("#poemText p")];
+  const slots=poem.lines.map(line=>{
+    const paragraph=paragraphs.find(p=>lineContent(p.textContent)===lineContent(line));
+    paragraph.classList.add("arrival-line");
+    return [...paragraph.children].filter(node=>lineContent(node.textContent));
+  });
+
+  // 在首次绘制前读取档案排版，拼合时沿用每个字在档案中的位置和样式。
+  reader.hidden=false;
+  reader.scrollTop=0;
+  const bounds=field.getBoundingClientRect();
+  const firstRowTop=slots[0][0].getBoundingClientRect().top;
+  const assemblyScale=1;
+  const centerX=bounds.width/2-scene.clientWidth*.10;
+  const columns=Math.max(...slots.map(row=>row.length));
+  const pitch=Math.min(38,(bounds.width-40)/columns);
+  const firstY=Math.max(18,bounds.height*.40);
+  const slotBoxes=slots.flat().map(slot=>slot.getBoundingClientRect());
+  const assemblyCenterX=(
+    Math.min(...slotBoxes.map(box=>box.left))+
+    Math.max(...slotBoxes.map(box=>box.right))
+  )/2-bounds.left;
+  const rowCenters=slots.map(row=>{
+    const boxes=row.map(slot=>slot.getBoundingClientRect());
+    return (Math.min(...boxes.map(box=>box.left))+Math.max(...boxes.map(box=>box.right)))/2-bounds.left;
+  });
+  const positions=new Map();
+
+  selected.forEach(particle=>{
+    const slot=slots[particle.row][particle.column];
+    const box=slot.getBoundingClientRect();
+    const style=getComputedStyle(slot);
+    Object.assign(particle.node.style,{
+      fontFamily:style.fontFamily,
+      fontSize:style.fontSize,
+      fontWeight:style.fontWeight,
+      lineHeight:style.lineHeight,
+      letterSpacing:style.letterSpacing,
+      color:style.color
+    });
+    positions.set(particle,{
+      assembly:{
+        x:centerX+(particle.column-(slots[particle.row].length-1)/2)*pitch-22,
+        y:firstY+particle.row*38
+      },
+      arrival:{
+        x:box.left+box.width/2-bounds.left-22,
+        y:box.top+box.height/2-bounds.top-24
+      }
+    });
+  });
+  reader.hidden=true;
+  const now=performance.now();
+
+  particles.forEach(particle=>{
+    particle.from={x:particle.x,y:particle.y};
+    particle.start=now+particle.column*75+particle.row*160;
+    particle.duration=reduced.matches?0:1500;
+    particle.node.disabled=true;
+
+    if(particle.poem.id===id){
+      particle.target=positions.get(particle).assembly;
+      particle.assemblyScale=assemblyScale;
+    }else{
+      particle.target={x:particle.x,y:particle.y};
+    }
+  });
+
+  hint.textContent="散字在上方拼成诗句。";
+
+  const assembledAt=Math.max(...selected.map(p=>p.start+p.duration));
+  await delay(reduced.matches?0:Math.max(0,assembledAt-now));
+  if(ticket!==generation)return;
+
+  if(storyIds.has(id)){
+    mode="awaiting-scroll";
+  playPoetrySound('ready');
+    scene.classList.add("scroll-awaiting");
+    showVerseTip('点击左侧发光的卷轴');
+    hint.textContent="诗句已拼好，点击左侧发光的卷轴。";
+    return;
+  }
+
+  mode="revealing";
+  scene.classList.add("reading-reveal");
+  reader.inert=true;
+  reader.hidden=false;
+
+  // 《七步诗》沿用原来的散字与拼成两行的动画；接下来把字送入画卷。
+  const qibuDemo=storyIds.has(id);
+  let qibuCaption=null;
+  if(qibuDemo){
+    const scroll=document.querySelector("#qibuScroll");
+    qibuCaption=configureStoryScroll(poem);
+    scroll.classList.remove("poem-ready");
+    scroll.dataset.dismissed="false";
+    scroll.dataset.revisit="false";
+    if(scroll.hidden)window.inkSound.fx('unroll');scroll.hidden=false;
+    scene.classList.add("qibu-open");
+    requestAnimationFrame(()=>{
+      const linesBox=qibuCaption.querySelector('.poem-lines');
+      const firstTarget=linesBox.querySelector('.target-line');
+      if(scroll.classList.contains('long-poem')&&firstTarget){
+        const rows=[...linesBox.children],rowHeight=rows[0]?.getBoundingClientRect().height||20;
+        const visible=Math.max(1,Math.floor(linesBox.clientHeight/rowHeight));
+        const targetIndex=rows.indexOf(firstTarget);
+        const firstIndex=Math.max(0,targetIndex-Math.floor(visible*.6));
+        linesBox.scrollTop=rows[firstIndex].offsetTop-rows[0].offsetTop;
+      }
+    });
+    // 慢设备上确保落字阶段结束后，诗句与交互一定能进入可用状态。
+    setTimeout(()=>{
+      if(currentPoem?.id!==id||scroll.hidden||!scene.classList.contains("focused"))return;
+      if(mode==="revealing"||mode==="landing"){
+        mode="reading";
+        selected.forEach(particle=>{particle.node.style.visibility="hidden";});
+        reader.inert=false;
+        scene.classList.remove("reading-reveal");
+        scene.classList.add("reading-open");
+      }
+      scroll.classList.add("poem-ready");
+    },3200);
+    // 等卷轴完全展开后再量取落字位置；提前测量会让字停在诗句左侧。
+    await delay(reduced.matches?0:1800);
+    if(ticket!==generation)return;
+  }
+
+  // 档案先露出一点，再让诗句飞入；两段动画始终重叠，不出现停顿。
+  const flightLead=reduced.matches?0:180;
+  const flightStart=performance.now()+flightLead;
+  const flightDuration=reduced.matches?0:760;
+
+  selected.forEach(particle=>{
+    particle.from=positions.get(particle).assembly;
+    if(qibuDemo){
+      const slot=qibuCaption.querySelectorAll(".target-line")[particle.row]
+        .children[particle.column];
+      const box=slot.getBoundingClientRect();
+      particle.target={
+        x:box.left+box.width/2-bounds.left-22,
+        y:box.top+box.height/2-bounds.top-24
+      };
+    }else{
+      particle.target=positions.get(particle).arrival;
+    }
+    particle.start=flightStart;
+    particle.duration=flightDuration;
+  });
+
+  mode="landing";
+  hint.textContent=qibuDemo?"两句诗飞入画卷。":"两句诗飞入诗词小档案。";
+
+  // 诗句先归位，等底板完成上滑后再切换到静态档案。
+  await delay(reduced.matches?0:Math.max(flightLead+flightDuration,1080));
+  if(ticket!==generation)return;
+
+  mode="reading";
+  selected.forEach(particle=>{particle.node.style.visibility="hidden";});
+  if(qibuDemo){
+    document.querySelector("#qibuScroll").classList.add("poem-ready");
+  }
+  reader.inert=false;
+  scene.classList.remove("reading-reveal");
+  scene.classList.add("reading-open");
+  playPoetrySound("complete");
+}
+
+async function collectPoem(){
+  if(mode!=="reading"||!currentPoem)return;
+  const ticket=++generation;
+  const id=currentPoem.id;
+
+  const newlyRead=!readPoems.has(id);
+  mode="collecting";
+  reader.inert=true;
+  readPoems.add(id);
+  updateProgress();
+
+  if(newlyRead&&!reduced.matches){
+    const libraryButton=document.querySelector("#openLibrary");
+    const card=reader.getBoundingClientRect();
+    const tag=libraryButton.getBoundingClientRect();
+    const dx=tag.left+tag.width/2-card.left-card.width/2;
+    const dy=tag.top+tag.height/2-card.top-card.height/2;
+    const dip=Math.min(40,Math.max(14,Math.abs(dy)*.1));
+
+    // 档案先轻轻下沉，再顺着弧线上扬，落到诗目中心。
+    const frames=Array.from({length:21},(_,index)=>{
+      const t=index/20;
+      const u=1-t;
+      const x=dx*(3*u*u*t*.13+3*u*t*t*.82+t*t*t);
+      const y=3*u*u*t*dip+dy*(3*u*t*t*.56+t*t*t);
+      const turn=-Math.sign(dx)*Math.sin(Math.PI*t)*8;
+      const shrink=Math.pow(t,1.18);
+      const scaleX=1-.94*shrink;
+      const scaleY=1-.92*shrink-.06*Math.sin(Math.PI*t);
+
+      return {
+        transform:`translateX(-50%) translate(${x}px,${y}px) rotate(${turn}deg) scale(${scaleX},${scaleY})`,
+        opacity:1-Math.max(0,(t-.85)/.15)
+      };
+    });
+
+    const displacement=document.querySelector("#archiveDisplacement");
+    reader.style.filter="url(#archiveRipple)";
+    const glide=reader.animate(frames,{
+      duration:760,easing:"cubic-bezier(.35,.05,.43,1)",fill:"forwards"
+    });
+
+    // 连同纸面、边框与文字一起起伏，变形随收束逐渐减弱。
+    const ripple=()=>{
+      if(ticket!==generation||glide.playState==="finished")return;
+      const t=Math.min(1,(glide.currentTime||0)/760);
+      displacement.setAttribute("scale",
+        (Math.sin(Math.PI*t)*26).toFixed(1)
+      );
+      requestAnimationFrame(ripple);
+    };
+    requestAnimationFrame(ripple);
+    await glide.finished;
+    reader.hidden=true;
+    reader.style.filter="";
+    displacement.setAttribute("scale","0");
+    glide.cancel();
+    if(ticket!==generation)return;
+    libraryButton.animate([
+      {transform:"translateY(0) rotate(0) scale(1)"},
+      {transform:"translateY(-11px) rotate(-4deg) scale(1.09)",offset:.28},
+      {transform:"translateY(3px) rotate(2deg) scale(.97)",offset:.58},
+      {transform:"translateY(-3px) rotate(-1deg) scale(1.025)",offset:.8},
+      {transform:"translateY(0) rotate(0) scale(1)"}
+    ],{duration:620,easing:"ease-out"});
+    playPoetrySound("catalogue");
+  }
+
+  reader.hidden=true;
+  scene.classList.remove("reading-reveal","reading-open");
+  hint.textContent="这一首已收好，去寻找尚未读过的诗。";
+
+  /* 已读字符移除，其余字符从现有位置恢复漂浮。 */
+  particles=particles.filter(particle=>{
+    if(particle.poem.id===id){
+      particle.node.remove();
+      return false;
+    }
+    return true;
+  });
+
+  currentPoem=null;
+  if(!particles.length){
+    showUnread();
+    return;
+  }
+
+  const positions=randomPositions(particles.length);
+  particles.forEach((particle,index)=>{
+    particle.from={x:particle.x,y:particle.y};
+    particle.target=positions[index];
+    particle.start=performance.now();
+    particle.duration=reduced.matches?0:850;
+    particle.node.disabled=false;
+  });
+
+  mode="floating";
+  hint.textContent="剩下的字，都来自尚未读过的诗。";
+}
+
+function returnToOverview(){
+  generation++;
+  currentKind=-1;
+  currentPoem=null;
+  showVerseTip();
+  scene.classList.remove("scroll-awaiting");
+  mode="idle";
+  playPoetrySound('close');
+  particles=[];
+  effects=[];
+  field.replaceChildren();
+  reader.hidden=true;
+  completed.hidden=true;
+  back.hidden=true;
+
+  scene.classList.remove(
+    "focused","wine","reading-reveal","reading-open"
+  );
+  pointer={x:-9999,y:-9999};
+  hovered=null;
+
+  vessels.forEach(vessel=>{
+    vessel.classList.remove("selected");
+    vessel.disabled=false;
+    vessel.tabIndex=0;
+  });
+
+  hint.textContent="轻触一器，唤醒藏在其中的诗。";
+  document.querySelector("#status").textContent="炊 · 食 · 饮";
+  updateProgress();
+}
+
+function addEffect(x,y){
+  if(reduced.matches||currentKind<0)return;
+
+  const sceneBounds=scene.getBoundingClientRect();
+  const bounds=field.getBoundingClientRect();
+
+  effects.push({
+    x:bounds.left-sceneBounds.left+x,
+    y:bounds.top-sceneBounds.top+y,
+    born:performance.now(),
+    kind:currentKind,
+    seed:random(0,Math.PI*2)
+  });
+
+  if(effects.length>24)effects.shift();
+}
+
+function drawEffects(now){
+  context.clearRect(0,0,scene.clientWidth,scene.clientHeight);
+  effects=effects.filter(effect=>now-effect.born<1400);
+
+  effects.forEach(effect=>{
+    const t=(now-effect.born)/1400;
+    const color=themes[effect.kind].color;
+    const alpha=(1-t)*.5;
+
+    context.save();
+    context.translate(effect.x,effect.y);
+    context.strokeStyle=`rgba(${color.join(",")},${alpha})`;
+    context.fillStyle=`rgba(${color.join(",")},${alpha})`;
+    context.lineWidth=1.2;
+
+    if(effect.kind===0){
+      /* 鼎：三股赭色热气，向上弯曲并消散。 */
+      for(let i=-1;i<=1;i++){
+        const offset=i*14;
+        context.beginPath();
+        context.moveTo(offset,8-t*35);
+        context.bezierCurveTo(
+          offset+20, -15-t*50,
+          offset-20, -40-t*70,
+          offset+Math.sin(t*5+i)*12, -65-t*85
+        );
+        context.stroke();
+      }
+    }else if(effect.kind===1){
+      /* 碗：青绿色同心圆，前后两圈带传播间隔。 */
+      for(let i=0;i<2;i++){
+        const radius=8+t*105-i*18;
+        if(radius<=0)continue;
+        context.beginPath();
+        context.ellipse(0,0,radius,radius*.7,0,0,Math.PI*2);
+        context.stroke();
+      }
+    }else{
+      /* 樽：断开的椭圆酒纹，配合向外飞散的酒滴。 */
+      context.rotate(effect.seed*.15);
+      const radius=12+t*85;
+
+      context.beginPath();
+      context.ellipse(0,0,radius,radius*.48,0,.2,2.6);
+      context.stroke();
+      context.beginPath();
+      context.ellipse(0,0,radius,radius*.48,0,3.3,5.6);
+      context.stroke();
+
+      for(let i=0;i<5;i++){
+        const angle=effect.seed+i*Math.PI*.4;
+        const distance=12+t*80;
+        const x=Math.cos(angle)*distance;
+        const y=Math.sin(angle)*distance*.5-t*25;
+        context.beginPath();
+        context.ellipse(x,y,1.6,3.8,angle,0,Math.PI*2);
+        context.fill();
+      }
+    }
+    context.restore();
+  });
+}
+
+function animate(now){
+  const dt=Math.min(40,now-lastFrame||16);
+  lastFrame=now;
+
+  // 阅读画卷时散字已经停下：暂停逐帧的粒子计算和整屏画布重绘。
+  if(mode==="reading"||mode==="collecting"||mode==="complete"||mode==="idle"){
+    context.clearRect(0,0,scene.clientWidth,scene.clientHeight);
+    setTimeout(()=>requestAnimationFrame(animate),120);
+    return;
+  }
+
+  if(mode==="floating"&&hovered&&!reduced.matches){
+    if(now-lastEffect>350){
+      lastEffect=now;
+      addEffect(hovered.x+22,hovered.y+24);
+    }
+  }
+
+  particles.forEach(p=>{
+    // 拼诗和落卷只需要当前诗的字；其余几十个字不再每帧计算。
+    if(currentPoem&&
+       (mode==="assembling"||mode==="awaiting-scroll"||mode==="revealing"||mode==="landing")&&
+       p.poem.id!==currentPoem.id){
+      p.node.style.opacity="0";
+      return;
+    }
+    const progress=p.duration
+      ? Math.max(0,Math.min(1,(now-p.start)/p.duration))
+      : 1;
+    const ease=1-Math.pow(1-progress,3);
+    const arc=Math.sin(progress*Math.PI);
+
+    let x=p.from.x+(p.target.x-p.from.x)*ease;
+    let y=p.from.y+(p.target.y-p.from.y)*ease;
+    let angle=0;
+    let scale=1;
+    let opacity=p.opacity;
+
+    const selected=currentPoem&&p.poem.id===currentPoem.id;
+    const related=hovered&&p.poem.id===hovered.poem.id;
+
+    if(mode==="floating"){
+      if(progress<1&&!reduced.matches){
+        if(currentKind===0){
+          x+=Math.sin(progress*8+p.phase)*arc*40;
+          y-=arc*75;
+        }else if(currentKind===1){
+          x+=Math.cos(p.phase)*arc*125;
+          y+=Math.sin(p.phase)*arc*70;
+        }else{
+          x+=Math.cos(p.phase)*arc*160;
+          y-=arc*170;
+        }
+        angle=p.rotation*progress;
+      }
+
+      if(progress===1&&!reduced.matches){
+        x+=Math.sin(now/1900+p.phase)*7;
+        y+=Math.cos(now/1500+p.phase)*8;
+        angle=p.rotation+Math.sin(now/1800+p.phase)*3;
+
+        const center=hovered
+          ? {x:hovered.target.x+22,y:hovered.target.y+24}
+          : pointer;
+
+        const dx=x+22-center.x;
+        const dy=y+24-center.y;
+        const distance=Math.hypot(dx,dy);
+        const influence=Math.max(0,1-distance/165);
+        const wave=Math.sin(now/190-distance/26);
+
+        if(currentKind===0){
+          x+=Math.sin(now/260+p.phase)*influence*7;
+          y-=influence*(9+Math.sin(now/230+p.phase)*14);
+          angle+=Math.sin(now/300+p.phase)*influence*3;
+        }else if(currentKind===1){
+          x+=dx/(distance||1)*wave*influence*11;
+          y+=wave*influence*16;
+          angle+=wave*influence*2;
+        }else{
+          x+=Math.sin(now/210+p.phase)*influence*15;
+          y+=Math.cos(now/270+p.phase)*influence*6;
+          angle+=Math.sin(now/260+p.phase)*influence*10;
+        }
+
+        if(p===hovered){
+          /* 当前点击目标限制在小范围，便于选中。 */
+          x=p.target.x+Math.sin(now/210)*5;
+          y=p.target.y+Math.cos(now/250)*5;
+          scale=1.12;
+        }
+
+        if(related&&p!==hovered){
+          y+=Math.sin(now/280+p.phase)*3;
+        }
+
+        x=Math.max(0,Math.min(field.clientWidth-44,x));
+        y=Math.max(0,Math.min(field.clientHeight-48,y));
+      }
+
+      if(hovered)opacity=related?1:.42;
+      opacity*=Math.min(1,progress*4);
+    }else if(mode==="assembling"){
+      opacity=selected?1:.05;
+
+      if(selected)scale=1+(p.assemblyScale-1)*ease;
+      if(selected&&!reduced.matches){
+        if(currentKind===0){
+          y-=arc*60;
+          x+=Math.sin(progress*5+p.phase)*arc*16;
+        }else if(currentKind===1){
+          x+=Math.cos(p.phase)*arc*55;
+          y+=Math.sin(p.phase)*arc*25;
+        }else{
+          y-=arc*85;
+          x+=Math.sin(progress*Math.PI*2+p.phase)*arc*28;
+          angle=Math.sin(progress*Math.PI*2)*arc*9;
+        }
+      }
+    }else if(mode==="awaiting-scroll"||mode==="revealing"){
+      opacity=selected?1:.03;
+      if(selected)scale=p.assemblyScale;
+    }else if(mode==="landing"){
+      opacity=selected?1:.03;
+      if(selected){
+        y-=arc*22;
+        scale=1+(p.assemblyScale-1)*(1-ease);
+      }
+    }else if(mode==="reading"){
+      opacity=selected?0:.04;
+    }else if(mode==="collecting"){
+      opacity=selected?0:.04;
+    }
+
+    if(mode==="floating"&&progress===1&&!reduced.matches){
+      const smoothing=1-Math.exp(-dt/75);
+      p.x+=(x-p.x)*smoothing;
+      p.y+=(y-p.y)*smoothing;
+    }else{
+      p.x=x;
+      p.y=y;
+    }
+
+    p.node.style.opacity=opacity;
+    p.node.style.transform=
+      `translate(${p.x}px,${p.y}px) rotate(${angle}deg) scale(${scale})`;
+  });
+
+  drawEffects(now);
+  // 保留原本的漂浮轨迹，限制刷新频率，避免高分辨率背景上持续满帧重绘。
+  requestAnimationFrame(animate);
+}
+
+scene.addEventListener("pointermove",event=>{
+  if(mode!=="floating")return;
+
+  const bounds=field.getBoundingClientRect();
+  pointer={
+    x:event.clientX-bounds.left,
+    y:event.clientY-bounds.top
+  };
+
+  if(pointer.x<0||pointer.x>bounds.width||
+     pointer.y<0||pointer.y>bounds.height){
+    pointer={x:-9999,y:-9999};
+    return;
+  }
+
+  if(performance.now()-lastEffect>180){
+    lastEffect=performance.now();
+    addEffect(pointer.x,pointer.y);
+  }
+});
+
+scene.addEventListener("pointerleave",()=>{
+  pointer={x:-9999,y:-9999};
+  setHover(null);
+});
+
+vessels.forEach((vessel,index)=>{
+  vessel.onclick=()=>{
+    if(currentKind===index)return;
+    enterVessel(index);
+  };
+});
+
+back.onclick=returnToOverview;
+document.querySelector("#nextPoem").onclick=collectPoem;
+
+document.querySelector("#restart").onclick=()=>{
+  poems.filter(poem=>poem.kind===currentKind)
+    .forEach(poem=>readPoems.delete(poem.id));
+  showUnread();
+};
+
+function refreshLibrary(){
+  const list=document.querySelector("#poemList");
+  list.replaceChildren();
+
+  poems.forEach(poem=>{
+    const button=document.createElement("button");
+    button.textContent=poem.title+
+      (readPoems.has(poem.id)?" · 已读":"");
+
+    const small=document.createElement("small");
+    small.textContent=
+      ["炊具","食具","酒器"][poem.kind]+" · "+
+      poem.era+" · "+poem.author;
+
+    button.append(small);
+    button.onclick=()=>{
+      library.close();
+      enterVessel(poem.kind,poem.id);
+    };
+    list.append(button);
+  });
+}
+
+document.querySelector("#openLibrary").onclick=()=>{
+  playPoetrySound('open');
+  refreshLibrary();
+  library.showModal();
+};
+
+document.querySelector('#closeLibrary').onclick=()=>{playPoetrySound('close');library.close()};
+
+document.addEventListener("keydown",event=>{
+  if(event.key!=="Escape"||library.open)return;
+  if(currentKind>=0)returnToOverview();
+});
+
+addEventListener("resize",()=>{
+  clearTimeout(resizeTimer);
+  resizeTimer=setTimeout(()=>{
+    updateGeometry();
+    if(currentKind<0||mode==="collecting")return;
+
+    const savedPoem=currentPoem;
+    if(savedPoem){
+      generation++;
+      mode="floating";
+      reader.hidden=true;
+      makeCharacters([savedPoem]);
+      assemble(savedPoem.id);
+    }else if(mode==="floating"){
+      showUnread();
+    }
+  },200);
+});
+
+updateGeometry();
+requestAnimationFrame(animate);
+</script>
+<style>
+.sound-controls{
+  display:flex;
+  align-items:center;
+  gap:4px;
+}
+#poetryVolume{
+  width:65px;
+  accent-color:var(--accent);
+}
+#artifactInfo{
+  padding:12px 14px;
+  margin:14px 0;
+  border:1px solid #7e896733;
+  background:#ffffff30;
+  text-align:left;
+}
+#artifactInfo strong{
+  display:block;
+  font-size:18px;
+  letter-spacing:2px;
+  font-weight:normal;
+  color:var(--accent);
+}
+#artifactInfo p{
+  margin:7px 0 0;
+  font-size:14px;
+  line-height:1.8;
+}
+.letter.keyword{
+  text-decoration:underline;
+  text-decoration-color:color-mix(
+    in srgb,var(--accent) 30%,transparent
+  );
+  text-underline-offset:6px;
+}
+@media(max-width:600px){
+  header{
+    left:3%;
+    right:3%;
+  }
+  .brand{
+    font-size:12px;
+  }
+  nav{
+    gap:0;
+  }
+  nav .text-button{
+    padding:8px 6px;
+    font-size:12px;
+    letter-spacing:0;
+  }
+  #poetryVolume{
+    width:42px;
+  }
+}
+</style>
+
+<script>
+/*
+  此升级段依赖上一版 HTML。
+  诗句保持全屏错落分布，不按诗句组成小群。
+*/
+
+/* ---------- 十二首内容 ---------- */
+
+poems.splice(0,poems.length,
+  {
+    id:"qibu",
+    kind:0,
+    title:"七步诗",
+    author:"曹植",
+    era:"魏",
+    words:["釜"],
+    lines:["萁在釜下燃","豆在釜中泣"],
+    artifact:"釜 · fǔ",
+    definition:"古代烹煮食物的器具。",
+    explanation:
+      "豆在釜内受煮，豆萁在釜下燃烧。诗借同根相煎的场景，表达悲愤。本页采用六句本中的一联。",
+    source:"https://zh.wikisource.org/wiki/七步詩"
+  },
+  {
+    id:"zhurou",
+    kind:0,
+    title:"猪肉颂",
+    author:"苏轼",
+    era:"宋",
+    words:["铛"],
+    lines:["净洗铛，少著水","柴头罨烟焰不起"],
+    artifact:"铛 · chēng",
+    definition:"这里指烹调用的锅。",
+    explanation:
+      "洗锅、加少量水、控制柴火，写出了具体的烹饪过程。“铛”使诗文中的烟火生活变得可见。",
+    source:"https://zh.wikisource.org/wiki/豬肉頌"
+  },
+  {
+    id:"xishan",
+    kind:0,
+    title:"西山兰若试茶歌",
+    author:"刘禹锡",
+    era:"唐",
+    words:["鼎"],
+    lines:["骤雨松声入鼎来","白云满碗花徘徊"],
+    artifact:"鼎 · dǐng",
+    definition:"古代烹煮器具，在这首诗里用于煎茶。",
+    explanation:
+      "鼎中的煎茶声被写成骤雨和松风，碗中的茶沫又像白云。这一联同时写出煎茶的声音与茶汤的形态。",
+    source:"https://m.gushiwen.cn/shiwenv_1afe689708d0.aspx"
+  },
+  {
+    id:"shiyuan",
+    kind:0,
+    title:"试院煎茶",
+    author:"苏轼",
+    era:"宋",
+    words:["铫"],
+    lines:["且学公家作茗饮","砖炉石铫行相随"],
+    artifact:"铫 · diào",
+    definition:"这里指煎茶用的器具，“石铫”以石制成。",
+    explanation:
+      "砖炉负责生火，石铫用来煎茶。两件器具写出随身相伴的简朴茶事，也使喝茶成为日常生活的慰藉。",
+    source:"https://zh.wikisource.org/wiki/試院煎茶"
+  },
+  {
+    id:"minnong",
+    kind:1,
+    title:"悯农·其二",
+    author:"李绅",
+    era:"唐",
+    words:["盘"],
+    lines:["谁知盘中餐","粒粒皆辛苦"],
+    artifact:"盘 · pán",
+    definition:"盛放食物的器具。",
+    explanation:
+      "诗从眼前盘里的饭食，追溯到每一粒粮食背后的劳动。盘把餐桌与田间联系起来。",
+    source:"https://zh.wikisource.org/wiki/憫農"
+  },
+  {
+    id:"xinglu",
+    kind:1,
+    title:"行路难·其一",
+    author:"李白",
+    era:"唐",
+    words:["箸"],
+    lines:["停杯投箸不能食","拔剑四顾心茫然"],
+    artifact:"箸 · zhù",
+    definition:"筷子的古称。",
+    explanation:
+      "放下酒杯、抛开筷子，写出诗人面对宴席却无法进食的状态。一个用餐动作，承载了失意与茫然。",
+    source:"https://zh.wikisource.org/wiki/行路難_(李白)"
+  },
+  {
+    id:"kezhong",
+    kind:1,
+    title:"客中行",
+    author:"李白",
+    era:"唐",
+    words:["碗"],
+    lines:["兰陵美酒郁金香","玉碗盛来琥珀光"],
+    artifact:"碗 · wǎn",
+    definition:"盛装饮食的器具，这首诗中的玉碗用来盛酒。",
+    explanation:
+      "同一器形可以用于不同饮食场景。诗以玉碗衬托酒液的琥珀色，写出异乡饮酒时的愉悦。",
+    source:"https://zh.wikisource.org/wiki/客中行"
+  },
+  {
+    id:"dadong",
+    kind:1,
+    title:"诗经·小雅·大东",
+    author:"佚名",
+    era:"先秦",
+    words:["簋"],
+    lines:["有饛簋飧","有捄棘匕"],
+    artifact:"簋 · guǐ",
+    definition:"古代盛放黍、稷等熟食的器具。",
+    explanation:
+      "“簋飧”写簋中的熟食，“棘匕”指棘木制的取食器具。本段选用“捄”字写法，部分版本作“救”。",
+    source:"https://zh.wikisource.org/wiki/詩經/大東"
+  },
+  {
+    id:"liangzhou",
+    kind:2,
+    title:"凉州词·其一",
+    author:"王翰",
+    era:"唐",
+    words:["杯"],
+    lines:["葡萄美酒夜光杯","欲饮琵琶马上催"],
+    artifact:"杯 · bēi",
+    definition:"饮酒器具，这里写作“夜光杯”。",
+    explanation:
+      "美酒、酒杯与琵琶声共同构成边塞宴饮的场景。杯既盛酒，也把出征前的片刻欢宴留在诗中。",
+    source:"https://zh.wikisource.org/wiki/涼州詞_(王翰)"
+  },
+  {
+    id:"jiangjin",
+    kind:2,
+    title:"将进酒",
+    author:"李白",
+    era:"唐",
+    words:["樽"],
+    lines:["人生得意须尽欢","莫使金樽空对月"],
+    artifact:"樽 · zūn",
+    definition:"古代酒器的名称。",
+    explanation:
+      "金樽与月色相对，饮酒的动作被赋予人生感慨。诗借酒器表达尽欢与豪情。",
+    source:"https://zh.wikisource.org/wiki/將進酒_(李白)"
+  },
+  {
+    id:"yuexia",
+    kind:2,
+    title:"月下独酌·其一",
+    author:"李白",
+    era:"唐",
+    words:["壶"],
+    lines:["花间一壶酒","独酌无相亲"],
+    artifact:"壶 · hú",
+    definition:"盛酒器具。",
+    explanation:
+      "花间的一壶酒陪伴独饮的人。器物的存在，反而使无人相亲的孤独更加鲜明。",
+    source:"https://zh.wikisource.org/wiki/月下獨酌"
+  },
+  {
+    id:"juaner",
+    kind:2,
+    title:"诗经·周南·卷耳",
+    author:"佚名",
+    era:"先秦",
+    words:["觥"],
+    lines:["我姑酌彼兕觥","维以不永伤"],
+    artifact:"觥 · gōng",
+    definition:"古代酒器。“兕觥”的具体形制有不同解释。",
+    explanation:
+      "诗中借饮酒排遣思念与忧伤。兕觥既是具体酒器，也成为抒发情感的媒介。",
+    source:"https://zh.wikisource.org/wiki/詩經/卷耳"
+  }
+);
+
+/* 三个入口的范围说明。 */
+themes[0].label="炊具 · 釜、铛、鼎、铫";
+themes[1].label="食具 · 盘、箸、碗、簋";
+themes[2].label="酒器 · 杯、樽、壶、觥";
+
+document.querySelectorAll(".category").forEach((element,index)=>{
+  element.textContent=themes[index].label;
+});
+
+/* ---------- 器物信息 ---------- */
+
+const artifactBox=document.createElement("div");
+artifactBox.id="artifactInfo";
+
+const artifactName=document.createElement("strong");
+const artifactDefinition=document.createElement("p");
+const poemTextNode=document.querySelector("#poemText");
+const explanationNode=document.querySelector("#explanation");
+const poemLayout=document.createElement("div");
+poemLayout.id="poemLayout";
+const artifactNote=document.createElement("aside");
+artifactNote.id="artifactNote";
+artifactNote.append(artifactName,artifactDefinition);
+poemTextNode.before(poemLayout);
+poemLayout.append(poemTextNode,artifactNote);
+explanationNode.before(artifactBox);
+artifactBox.append(explanationNode);
+
+const originalRenderReading=renderReading;
+
+renderReading=function(poem){
+  originalRenderReading(poem);
+  artifactName.textContent=poem.artifact;
+  artifactDefinition.textContent=poem.definition;
+};
+
+const originalUpdateProgress=updateProgress;
+
+updateProgress=function(){
+  originalUpdateProgress();
+  if(currentKind<0){
+    document.querySelector("#progress").textContent=
+      "十二首诗作 · 十二种器具词";
+  }
+};
+
+refreshLibrary=function(){
+  const list=document.querySelector("#poemList");
+  list.replaceChildren();
+
+  const groupLabels=["炊具","食具","酒器"];
+
+  groupLabels.forEach((label,kind)=>{
+    const groupEntries=poems.filter(poem=>poem.kind===kind);
+    if(!groupEntries.length)return;
+
+    const group=document.createElement("section");
+    group.className="poem-group";
+    group.dataset.kind=kind;
+
+    const heading=document.createElement("h3");
+    heading.textContent=label;
+    group.append(heading);
+
+    groupEntries.forEach((poem,index)=>{
+      const button=document.createElement("button");
+      button.className="poem-entry";
+      button.dataset.kind=poem.kind;
+      button.dataset.number=String(index+1).padStart(2,"0");
+
+      const title=document.createElement("span");
+      title.className="poem-entry-title";
+      title.textContent=poem.title;
+
+      const state=document.createElement("em");
+      state.className="poem-entry-state";
+      state.textContent=readPoems.has(poem.id)?"已读":"未读";
+
+      const small=document.createElement("small");
+      small.textContent=poem.era+"·"+poem.author;
+
+      const icon=document.createElement('span');
+      icon.className='entry-photo';
+      const image=new Image();
+      image.alt=poem.artifact.split(' · ')[0];
+      if(detailFrames.has(poem.id))image.src=detailFrames.get(poem.id);
+      else{
+        const [cx,cy,span]=detailCrops[poem.id];
+        image.style.cssText='width:'+100/span+'%;left:'+(50-100*cx/span)+'%;top:50%;transform:translateY(-'+100*cy+'%)';
+        image.src=storyFull[poem.id].scene;
+      }
+      icon.append(image);
+      button.append(title,small,state,icon);
+      button.onclick=()=>{
+        library.close();
+        enterVessel(poem.kind,poem.id);
+      };
+      group.append(button);
+    });
+
+    list.append(group);
+  });
+};
+
+
+function playPoetrySound(key,index){window.inkSound.fx(key,index)}
+
+/* ---------- 增强悬停运动 ---------- */
+
+/*
+  保留原来的三类运动，再叠加较大的邻字波动。
+  直接悬停的字只额外移动几像素，保证仍然容易点中。
+*/
+const originalAnimate=animate;
+
+animate=function(now){
+  originalAnimate(now);
+
+  if(mode!=="floating"||reduced.matches||library.open)return;
+
+  const center=hovered
+    ? {x:hovered.target.x+22,y:hovered.target.y+24}
+    : pointer;
+
+  particles.forEach(particle=>{
+    if(now<particle.start+particle.duration)return;
+
+    const dx=particle.x+22-center.x;
+    const dy=particle.y+24-center.y;
+    const distance=Math.hypot(dx,dy);
+    const influence=Math.max(0,1-distance/210);
+
+    if(influence<=0)return;
+
+    let extraX=0;
+    let extraY=0;
+    let extraRotation=0;
+
+    if(particle===hovered){
+      extraX=Math.sin(now/240)*2;
+      extraY=Math.cos(now/280)*3;
+    }else if(currentKind===0){
+      extraX=Math.sin(now/320+particle.phase)*influence*12;
+      extraY=-Math.sin(now/270+particle.phase)*influence*22;
+      extraRotation=Math.sin(now/390+particle.phase)*influence*4;
+    }else if(currentKind===1){
+      const wave=Math.sin(now/220-distance/28);
+      extraX=dx/(distance||1)*wave*influence*15;
+      extraY=wave*influence*22;
+      extraRotation=wave*influence*3;
+    }else{
+      extraX=Math.sin(now/260+particle.phase)*influence*23;
+      extraY=Math.cos(now/320+particle.phase)*influence*11;
+      extraRotation=Math.sin(now/350+particle.phase)*influence*9;
+    }
+
+    extraX=Math.max(
+      -particle.x,
+      Math.min(field.clientWidth-44-particle.x,extraX)
+    );
+    extraY=Math.max(
+      -particle.y,
+      Math.min(field.clientHeight-48-particle.y,extraY)
+    );
+
+    particle.node.style.transform+=
+      ` translate(${extraX}px,${extraY}px) rotate(${extraRotation}deg)`;
+  });
+};
+
+/* 修正旧页面中已经生成的数量和标签。 */
+document.querySelector("#library > p").textContent=
+  "每器四首，器具词各有侧重。";
+
+updateProgress();
+</script>
+<style>
+  .object .vessel-photo {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    object-position: center bottom;
+    pointer-events: none;
+    user-select: none;
+  }
+</style>
+
+<script>
+(() => {
+  // 器口坐标对应你提供的图片，包含图片自身的留白。
+  const pictures = [
+    {
+      src: "images/ding.png",
+      name: "鼎",
+      x: 0.50,
+      y: 0.193,
+      width: 1168,
+      height: 1346
+    },
+    {
+      src: "images/utensils/wan.png",
+      name: "碗",
+      x: 0.50,
+      y: 0.24,
+      width: 1768,
+      height: 895
+    },
+    {
+      src: "images/hu.png",
+      name: "壶",
+      x: 0.22,
+      y: 0.27,
+      width: 1448,
+      height: 1086
+    }
+  ];
+
+  pictures.forEach((picture, index) => {
+    const vessel = vessels[index];
+    const object = vessel.querySelector(".object");
+    const image = document.createElement("img");
+
+    image.className = "vessel-photo";
+    image.src = picture.src;
+    image.alt = "";
+    image.draggable = false;
+
+    // 保留原来的器物容器、尺寸、位置和点击事件。
+    object.replaceChildren(image);
+  });
+
+  // 只修改第三件器物的名称，诗句中的“樽”保留。
+  vessels[2].querySelector(".name").textContent = "壶";
+  vessels[2].setAttribute("aria-label", "壶，进入酒器诗词");
+  themes[2].name = "壶";
+
+  // 喷出和收回共用这个起点。
+  // 根据图片实际显示尺寸计算，兼容镜头放大和手机布局。
+  localOrigin = function () {
+    const picture = pictures[currentKind];
+    const image = vessels[currentKind]
+      .querySelector(".vessel-photo");
+
+    const box = image.getBoundingClientRect();
+    const area = field.getBoundingClientRect();
+
+    const naturalWidth = image.naturalWidth || picture.width;
+    const naturalHeight = image.naturalHeight || picture.height;
+
+    const scale = Math.min(
+      box.width / naturalWidth,
+      box.height / naturalHeight
+    );
+
+    const width = naturalWidth * scale;
+    const height = naturalHeight * scale;
+
+    const left = box.left + (box.width - width) / 2;
+    const top = box.top + box.height - height;
+
+    return {
+      x: left + width * picture.x - area.left - 22,
+      y: top + height * picture.y - area.top - 24
+    };
+  };
+})();
+</script>
+<style>
+/* 阅读面板：加宽，自然撑开 */
+#reader {
+  --panel-opacity: .66;
+
+  width: min(860px, 92%);
+  box-sizing: border-box;
+  height: auto;
+  max-height: none;
+  overflow: visible;
+  padding: 24px 48px 26px;
+  background: none;
+  isolation: isolate;
+}
+
+/* 透明度只影响底板，文字不透明 */
+#reader::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+
+  background-color: transparent;
+  background-image:
+    url("images/ui-elements-no-text/panels/dialog-knowledge.png");
+  background-position: center;
+  background-size: 100% 100%;
+  background-repeat: no-repeat;
+
+  opacity: var(--panel-opacity);
+  filter: drop-shadow(0 14px 22px #514a3520);
+}
+
+#reader #poemTitle {
+  margin: 4px 0 8px;
+}
+
+#reader #poemAuthor {
+  margin: 0 0 14px;
+}
+
+#reader #poemText {
+  font-size: 19px;
+  line-height: 1.8;
+}
+
+#reader #poemText p {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+#reader #artifactInfo {
+  margin: 14px 0 10px;
+  padding: 10px 14px;
+  background: transparent;
+  border-color: #7e896728;
+}
+
+#reader #explanation {
+  margin: 10px 0;
+  padding-top: 10px;
+  line-height: 1.8;
+}
+
+/* 较矮屏幕允许整页延伸，避免阅读内容被裁掉 */
+.scene:has(#reader:not([hidden])) {
+  overflow: visible;
+}
+
+@media (max-width: 600px) {
+  #reader {
+    width: 94%;
+    max-height: none;
+    padding: 22px 24px;
+  }
+
+  #reader #poemText {
+    font-size: 17px;
+    line-height: 1.8;
+  }
+}
+</style>
+
+<script>
+(() => {
+  /*
+   * 这里只扩展阅读框内容。
+   * 原来的散字数量和拼诗动画仍使用原始诗句。
+   */
+  const readings = {
+    qibu: {
+      lines: [
+        "煮豆持作羹，",
+        "漉菽以为汁。",
+        "萁在釜下燃，",
+        "豆在釜中泣。"
+      ]
+    },
+
+    zhurou: {
+      lines: [
+        "净洗铛，少著水，",
+        "柴头罨烟焰不起。",
+        "待他自熟莫催他，",
+        "火候足时他自美。"
+      ]
+    },
+
+    xishan: {
+      lines: [
+        "斯须炒成满室香，",
+        "便酌砌下金沙水。",
+        "骤雨松声入鼎来，",
+        "白云满碗花徘徊。"
+      ]
+    },
+
+    shiyuan: {
+      lines: [
+        "且学公家作茗饮，",
+        "砖炉石铫行相随。",
+        "不用撑肠拄腹文字五千卷，",
+        "但愿一瓯常及睡足日高时。"
+      ]
+    },
+
+    minnong: {
+      full: true,
+      lines: [
+        "锄禾日当午，",
+        "汗滴禾下土。",
+        "谁知盘中餐，",
+        "粒粒皆辛苦。"
+      ]
+    },
+
+    xinglu: {
+      lines: [
+        "金樽清酒斗十千，",
+        "玉盘珍羞直万钱。",
+        "停杯投箸不能食，",
+        "拔剑四顾心茫然。"
+      ]
+    },
+
+    kezhong: {
+      full: true,
+      lines: [
+        "兰陵美酒郁金香，",
+        "玉碗盛来琥珀光。",
+        "但使主人能醉客，",
+        "不知何处是他乡。"
+      ]
+    },
+
+    dadong: {
+      lines: [
+        "有饛簋飧，",
+        "有捄棘匕。",
+        "周道如砥，",
+        "其直如矢。"
+      ]
+    },
+
+    liangzhou: {
+      full: true,
+      lines: [
+        "葡萄美酒夜光杯，",
+        "欲饮琵琶马上催。",
+        "醉卧沙场君莫笑，",
+        "古来征战几人回？"
+      ]
+    },
+
+    jiangjin: {
+      lines: [
+        "人生得意须尽欢，",
+        "莫使金樽空对月。",
+        "天生我材必有用，",
+        "千金散尽还复来。"
+      ]
+    },
+
+    yuexia: {
+      lines: [
+        "花间一壶酒，",
+        "独酌无相亲。",
+        "举杯邀明月，",
+        "对影成三人。"
+      ]
+    },
+
+    juaner: {
+      lines: [
+        "陟彼高冈，",
+        "我马玄黄。",
+        "我姑酌彼兕觥，",
+        "维以不永伤。"
+      ]
+    }
+  };
+
+  const previousRender = renderReading;
+
+  renderReading = function(poem) {
+    previousRender(poem);
+
+    const reading = readings[poem.id];
+    if (!reading) return;
+
+    const text = document.querySelector("#poemText");
+    text.replaceChildren();
+
+    reading.lines.forEach(line => {
+      const paragraph = document.createElement("p");
+
+      for (const character of line) {
+        if (poem.words.includes(character)) {
+          const mark = document.createElement("mark");
+          mark.textContent = character;
+          paragraph.append(mark);
+        } else {
+          const span = document.createElement("span");
+          span.textContent = character;
+          paragraph.append(span);
+        }
+      }
+
+      text.append(paragraph);
+    });
+
+    document.querySelector("#poemAuthor").textContent =
+      poem.era + " · " +
+      poem.author + " · " +
+      (reading.full ? "全文" : "节选");
+
+    // 原版采用《七步诗》六句本，沿用该版本。
+    if (poem.id === "qibu") {
+      document.querySelector("#explanation").textContent =
+        "豆在釜内受煮，豆萁在釜下燃烧。" +
+        "诗借同根相煎的场景，表达悲愤。" +
+        "本页采用六句本，展示前四句。";
+    }
+  };
+})();
+</script>
+<style>
+/* 器物名称小框：history-strip 只做半透明底板。 */
+#reader #artifactInfo {
+  position: relative;
+  isolation: isolate;
+  padding: 18px 34px;
+  border: 0;
+  background: transparent;
+}
+
+#reader #artifactInfo::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background: url("images/ui-elements-no-text/panels/history-strip.png")
+    center / 100% 100% no-repeat;
+  opacity: .62;
+}
+
+#reader #nextPoem {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: min(220px, 100%);
+  min-width: 0;
+  min-height: 44px;
+  box-sizing: border-box;
+  margin: 12px auto 0;
+  padding: 6px 18px;
+  border: 0;
+  background-color: transparent;
+  background-position: center;
+  background-size: 100% 100%;
+  background-repeat: no-repeat;
+  font-size: clamp(13px, 1.1vw, 15px);
+  line-height: 1.3;
+  letter-spacing: 1px;
+  white-space: nowrap;
+}
+
+#reader #nextPoem {
+  color: #f1e7c9;
+  background-image:
+    url("images/ui-elements-no-text/panels/button-selected.png");
+}
+
+#reader #nextPoem:hover {
+  filter: brightness(1.06);
+}
+
+@media (max-width: 600px) {
+  #reader #artifactInfo {
+    padding: 15px 22px;
+  }
+
+  #reader #nextPoem {
+    min-height: 40px;
+    padding: 5px 8px;
+    font-size: 11px;
+    letter-spacing: 0;
+  }
+}
+</style>
+
+<style>
+/* 器具关键词只加粗，不显示下划线。 */
+.letter.keyword {
+  font-weight: bold;
+  text-decoration: none;
+}
+
+/* 隐藏指定文字，同时保留原来的线条、间距和按钮位置。 */
+.brand,
+#hint,
+footer span {
+  visibility: hidden;
+}
+
+.seal {
+  display: none;
+}
+</style>
+<style>
+/* 首页视觉重心上移，并按图像的实际视觉体积校正大小。 */
+.scene:not(.focused) .vessel {
+  top: 51%;
+}
+
+.vessel .object {
+  transform-origin: center bottom;
+}
+
+.vessel[data-kind="0"] .object {
+  transform: scale(1.15);
+}
+
+.vessel[data-kind="1"] .object {
+  transform: scale(1.06);
+}
+
+/* 档案展开后为飞入的诗句预留位置，飞字显示在档案上方。 */
+.scene.reading-reveal #poemText .arrival-line {
+  visibility: hidden;
+}
+
+.scene.reading-reveal #field {
+  z-index: 10;
+}
+
+/* 卡片展开时，器物成为淡淡的背景水印。 */
+.scene.reading-reveal .vessel.selected,
+.scene.reading-open .vessel.selected {
+  opacity: .22;
+  filter: saturate(.72) brightness(1.08);
+}
+
+@media (max-width: 600px) {
+  .scene:not(.focused) .vessel {
+    top: 52%;
+  }
+}
+</style>
+<style>
+/* 鼎略微缩回并下移，让三件器物的视觉底线更接近。 */
+.vessel[data-kind="0"] .object {
+  transform: translateY(24px) scale(1.08);
+}
+
+/* 小题句移到大标题下方，并略微放大。 */
+.intro {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.intro h1 {
+  order: 1;
+}
+
+.scene.focused .intro h1 {
+  display: none;
+}
+
+.intro .eyebrow {
+  order: 2;
+  margin: 0;
+  font-size: 15px;
+  line-height: 1.8;
+}
+
+.intro #hint {
+  order: 3;
+}
+</style>
+<style>
+/* 与参考页一致的左右上角竖排挂牌。 */
+header {
+  position: fixed;
+  inset: 0;
+  width: 0;
+  height: 0;
+  border: 0;
+  z-index: 60;
+  pointer-events: none;
+}
+
+.brand,
+nav .text-button {
+  position: fixed;
+  top: 18px;
+  width: 120px;
+  height: 164px;
+  box-sizing: border-box;
+  padding: 31px 25px 18px;
+  border: 0;
+  outline: 0;
+  background:
+    url("images/ui-elements-no-text/controls/tag-cream.png")
+    center / 100% 100% no-repeat;
+  color: #55462d;
+  font-family: "STKaiti", "KaiTi", serif;
+  font-size: 19px;
+  font-weight: bold;
+  line-height: 1.15;
+  letter-spacing: 3px;
+  writing-mode: vertical-rl;
+  text-orientation: upright;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  filter: drop-shadow(0 6px 7px rgba(45,31,18,.28));
+  text-shadow: 0 1px 1px rgba(255,255,255,.55);
+}
+
+.brand {
+  left: 20px;
+  padding: 0;
+  visibility: visible;
+  pointer-events: none;
+}
+
+nav {
+  position: fixed;
+  top: 18px;
+  right: 18px;
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  pointer-events: auto;
+}
+
+nav .text-button {
+  position: relative;
+  top: auto;
+  right: auto;
+  flex: 0 0 120px;
+  cursor: pointer;
+  transition: transform .28s ease, filter .28s ease, color .28s ease;
+}
+
+nav .text-button:hover {
+  color: #6f4e27;
+  transform: translateY(-3px);
+  filter:
+    drop-shadow(0 9px 9px rgba(45,31,18,.34))
+    brightness(1.04);
+}
+
+nav .text-button:active {
+  transform: translateY(0) scale(.97);
+}
+
+.sound-controls {
+  display: contents;
+}
+
+#poetryVolume {
+  display: none;
+}
+
+@media (max-width: 760px) {
+  .brand,
+  nav .text-button {
+    top: 10px;
+    width: 88px;
+    height: 120px;
+    padding: 23px 17px 12px;
+    font-size: 15px;
+    letter-spacing: 2px;
+  }
+
+  .brand {
+    left: 10px;
+    padding: 0;
+  }
+
+  nav {
+    top: 10px;
+    right: 10px;
+    gap: 6px;
+  }
+
+  nav .text-button {
+    top: auto;
+    flex-basis: 88px;
+  }
+}
+
+@media (max-width: 480px) {
+  .brand,
+  nav .text-button {
+    width: 66px;
+    height: 92px;
+    padding: 18px 12px 9px;
+    font-size: 13px;
+    letter-spacing: 1px;
+  }
+
+  nav {
+    gap: 3px;
+  }
+
+  nav .text-button {
+    flex-basis: 66px;
+  }
+}
+</style>
+
+<script>
+(() => {
+  const nav = document.querySelector("nav");
+  const corridor = document.querySelector("#corridorReturn");
+
+  /* 音效控件运行时会追加到导航末尾，因此再次把走廊放到最右。 */
+  if (nav && corridor) nav.append(corridor);
+
+  corridor?.addEventListener("click", () => {
+    if (window.history.length > 1) window.history.back();
+    else window.location.href = "./corridor.html?skipTutorial=1";
+  });
+})();
+</script>
+<style>
+/* 右上角三个挂牌收紧，减少透明边缘造成的视觉间距。 */
+nav {
+  gap: 0;
+}
+
+nav .text-button {
+  margin-left: -34px;
+}
+
+nav #back,
+nav #openLibrary {
+  margin-left: 0;
+}
+
+nav #openLibrary + #back:not([hidden]) {
+  margin-left: -34px;
+}
+
+/* 删除器物名称下方的分类文字。 */
+.vessel .category {
+  display: none;
+}
+
+/* 器物右上角的分类挂牌。 */
+.vessel-type {
+  position: absolute;
+  z-index: 4;
+  right: 0;
+  width: 60px;
+  height: 80px;
+  box-sizing: border-box;
+  padding: 13px 11px 9px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 0;
+  background:
+    url("images/ui-elements-no-text/controls/tag-blue.png")
+    center / 100% 100% no-repeat;
+  color: #efe5c8;
+  font-family: "STKaiti", "KaiTi", serif;
+  font-size: 15px;
+  font-weight: bold;
+  line-height: 1.1;
+  letter-spacing: 2px;
+  writing-mode: vertical-rl;
+  text-orientation: upright;
+  pointer-events: none;
+  filter: drop-shadow(0 4px 5px rgba(45,31,18,.2));
+  transition: opacity .35s ease;
+}
+
+.vessel[data-kind="0"] .vessel-type {
+  top: 28px;
+}
+
+.vessel[data-kind="1"] .vessel-type {
+  top: 64px;
+}
+
+.vessel[data-kind="2"] .vessel-type {
+  top: 30px;
+}
+
+.focused .vessel-type {
+  opacity: 0;
+}
+
+/* 诗目弹窗换成竖向山水信息卡底板。 */
+#library {
+  width: min(680px, 90vw);
+  height: min(820px, 88svh);
+  max-height: 88svh;
+  box-sizing: border-box;
+  padding: 76px 68px 72px;
+  border: 0;
+  background-color: transparent;
+  background-image:
+    url("images/ui-elements-no-text/panels/info-card-vertical.png");
+  background-position: center;
+  background-size: 100% 100%;
+  background-repeat: no-repeat;
+  color: var(--ink);
+  overflow-y: auto;
+  scrollbar-width: thin;
+  filter: drop-shadow(0 18px 30px rgba(42,36,25,.25));
+}
+
+#library > p {
+  display: none;
+}
+
+#library h2 {
+  margin-top: 10px;
+}
+
+#library #poemList button {
+  padding-left: 8px;
+  padding-right: 8px;
+}
+
+@media (max-width: 760px) {
+  nav .text-button {
+    margin-left: -25px;
+  }
+
+  nav #openLibrary + #back:not([hidden]) {
+    margin-left: -25px;
+  }
+
+  #library {
+    padding: 58px 42px 54px;
+  }
+}
+
+@media (max-width: 480px) {
+  nav .text-button {
+    margin-left: -19px;
+  }
+
+  nav #openLibrary + #back:not([hidden]) {
+    margin-left: -19px;
+  }
+
+  #library {
+    width: 94vw;
+    padding: 48px 30px 45px;
+  }
+}
+</style>
+
+<script>
+(() => {
+  const labels = ["炊具", "食具", "酒器"];
+
+  document.querySelectorAll(".vessel").forEach((vessel, index) => {
+    const label = document.createElement("span");
+    label.className = "vessel-type";
+    label.textContent = labels[index];
+    label.setAttribute("aria-hidden", "true");
+    vessel.append(label);
+  });
+
+  /* 删除诗目顶部的说明行。 */
+  document.querySelector("#library > p")?.remove();
+})();
+</script>
+<style>
+/* 碗的分类牌与另外两件保持同高，并移到碗沿外侧。 */
+.vessel[data-kind="1"] .vessel-type {
+  top: 30px;
+  right: -18px;
+}
+
+/*
+  小尺寸底图采用九宫格边框切片：边角不再被整张放大，
+  中央使用清晰的宣纸渐变，底部山形保留在下边框中。
+*/
+#library {
+  position: relative;
+  width: min(560px, 90vw);
+  height: min(720px, 88svh);
+  max-height: 88svh;
+  box-sizing: border-box;
+  padding: 0 10px 10px;
+  border: 58px solid transparent;
+  border-image-source:
+    url("images/ui-elements-no-text/panels/info-card-vertical.png");
+  border-image-slice: 22% 18% 30% 18%;
+  border-image-width: 58px 48px 86px 48px;
+  border-image-repeat: stretch;
+  background:
+    radial-gradient(circle at 48% 18%,#f8f1df 0,#efe6d2 64%),
+    repeating-linear-gradient(
+      8deg,
+      rgba(116,91,54,.025) 0 1px,
+      transparent 1px 5px
+    );
+  background-clip: padding-box;
+  overflow: hidden;
+  filter: drop-shadow(0 16px 26px rgba(42,36,25,.2));
+}
+
+#library h2 {
+  margin: -6px 0 4px;
+  text-align: center;
+  font-size: 27px;
+  letter-spacing: 7px;
+  color: #44564b;
+}
+
+#closeLibrary {
+  position: absolute;
+  z-index: 2;
+  top: -18px;
+  right: -7px;
+  float: none;
+  padding: 8px 4px;
+  color: #795f3e;
+  font-size: 14px;
+}
+
+#poemList {
+  height: calc(100% - 70px);
+  overflow-y: auto;
+  padding: 2px 10px 24px 4px;
+  scrollbar-width: thin;
+  scrollbar-color: #927a58aa transparent;
+}
+
+.poem-group {
+  margin: 0 0 20px;
+}
+
+.poem-group h3 {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 12px 0 5px;
+  color: #855c3c;
+  font-family: "STKaiti", "KaiTi", serif;
+  font-size: 17px;
+  font-weight: bold;
+  letter-spacing: 5px;
+}
+
+.poem-group h3::after {
+  content: "";
+  flex: 1;
+  height: 1px;
+  background: linear-gradient(90deg,#9f805b70,transparent);
+}
+
+#library #poemList .poem-entry {
+  position: relative;
+  display: grid;
+  grid-template-columns: 34px minmax(0,1fr) auto;
+  align-items: center;
+  column-gap: 9px;
+  width: 100%;
+  box-sizing: border-box;
+  padding: 12px 10px 11px 4px;
+  border: 0;
+  border-bottom: 1px solid #8e81623b;
+  background: transparent;
+  color: #3f4e45;
+  text-align: left;
+  transition: background .25s ease,transform .25s ease;
+}
+
+#library #poemList .poem-entry::before {
+  content: attr(data-number);
+  grid-row: 1 / 3;
+  align-self: center;
+  color: #9c7549;
+  font: 13px Georgia,serif;
+  letter-spacing: 1px;
+  opacity: .72;
+}
+
+#library #poemList .poem-entry:hover {
+  background: linear-gradient(90deg,#c5ad7e1f,transparent);
+  transform: translateX(3px);
+}
+
+.poem-entry-title {
+  font-size: 17px;
+  letter-spacing: 1px;
+}
+
+.poem-entry-state {
+  color: #a56845;
+  font-size: 12px;
+  font-style: normal;
+  letter-spacing: 1px;
+}
+
+#library #poemList .poem-entry small {
+  grid-column: 2 / 4;
+  margin-top: 4px;
+  color: #7d887c;
+  font-size: 12px;
+  line-height: 1.5;
+  letter-spacing: .5px;
+}
+
+@media (max-width: 600px) {
+  #library {
+    width: 94vw;
+    border-width: 42px 34px 65px;
+    border-image-width: 42px 34px 65px;
+    padding-left: 2px;
+    padding-right: 2px;
+  }
+
+  #library h2 {
+    font-size: 22px;
+  }
+
+  #poemList {
+    padding-right: 4px;
+  }
+}
+</style>
+<style>
+/* 恢复为完整 UI 底板，内容直接排在图片之上。 */
+#library {
+  width: min(520px, 90vw);
+  height: min(700px, 88svh);
+  max-height: 88svh;
+  box-sizing: border-box;
+  padding: 86px 58px 70px;
+  border: 0;
+  border-image: none;
+  background-color: transparent;
+  background-image:
+    url("images/ui-elements-no-text/panels/info-card-vertical.png");
+  background-position: center;
+  background-size: 100% 100%;
+  background-repeat: no-repeat;
+  overflow: hidden;
+  filter: drop-shadow(0 16px 25px rgba(42,36,25,.22));
+}
+
+#library h2 {
+  margin: 0 0 6px;
+  font-size: 25px;
+  line-height: 1.25;
+}
+
+/* 圆形 UI 底板上的关闭按钮。 */
+#closeLibrary {
+  position: absolute;
+  z-index: 4;
+  top: 48px;
+  right: 46px;
+  width: 42px;
+  height: 42px;
+  box-sizing: border-box;
+  padding: 0 0 3px;
+  border: 0;
+  background:
+    url("images/ui-elements-no-text/controls/circle-button-hover.png")
+    center / 100% 100% no-repeat;
+  color: #5d513c;
+  font-family: Georgia,"Times New Roman",serif;
+  font-size: 25px;
+  font-weight: normal;
+  line-height: 1;
+  letter-spacing: 0;
+  text-align: center;
+  filter: drop-shadow(0 3px 4px rgba(55,42,25,.18));
+  transition: transform .2s ease,filter .2s ease;
+}
+
+#closeLibrary:hover {
+  transform: translateY(-2px);
+  filter: drop-shadow(0 5px 6px rgba(55,42,25,.24)) brightness(1.04);
+}
+
+#closeLibrary:active {
+  transform: scale(.95);
+}
+
+#poemList {
+  height: calc(100% - 72px);
+}
+
+@media (max-width: 600px) {
+  #library {
+    width: 94vw;
+    height: min(680px, 90svh);
+    padding: 76px 42px 58px;
+  }
+
+  #closeLibrary {
+    top: 40px;
+    right: 34px;
+    width: 38px;
+    height: 38px;
+    font-size: 23px;
+  }
+}
+</style>
+<style>
+/* 用伪元素绘制叉号，确保字形在圆形底板中视觉居中。 */
+#closeLibrary {
+  display: grid;
+  place-items: center;
+  padding: 0;
+  font-size: 0;
+  line-height: 1;
+}
+
+#closeLibrary::before {
+  content: "×";
+  display: block;
+  color: #4f574b;
+  font: 24px/1 Arial,"Microsoft YaHei",sans-serif;
+  transform: translateY(-1px);
+}
+
+/* 当前器物四首诗读完后的完成卡片。 */
+#completed {
+  top: 50%;
+  left: 50%;
+  right: auto;
+  width: min(520px, 88vw);
+  min-height: 300px;
+  box-sizing: border-box;
+  transform: translate(-50%,-50%);
+  padding: 70px 60px 52px;
+  background:
+    url("images/ui-elements-no-text/panels/dialog-knowledge.png")
+    center / 100% 100% no-repeat;
+  filter: drop-shadow(0 15px 25px rgba(55,45,30,.18));
+}
+
+#completed h2 {
+  margin: 0 0 18px;
+  color: #405148;
+  font-size: 27px;
+  line-height: 1.55;
+  letter-spacing: 5px;
+}
+
+#completed p {
+  margin: 0 0 25px;
+  color: #7a8377;
+  font-size: 15px;
+  line-height: 1.8;
+  letter-spacing: 1px;
+}
+
+#restart {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 220px;
+  height: 52px;
+  box-sizing: border-box;
+  padding: 6px 24px;
+  border: 0;
+  background:
+    url("images/ui-elements-no-text/panels/button-selected.png")
+    center / 100% 100% no-repeat;
+  color: #f1e7c9;
+  font-size: 15px;
+  letter-spacing: 2px;
+  transition: transform .22s ease,filter .22s ease;
+}
+
+#restart:hover {
+  transform: translateY(-2px);
+  filter: brightness(1.06);
+}
+
+#restart:active {
+  transform: translateY(0) scale(.97);
+}
+
+@media (max-width: 600px) {
+  #completed {
+    width: 92vw;
+    min-height: 270px;
+    padding: 62px 38px 44px;
+  }
+
+  #completed h2 {
+    font-size: 23px;
+    letter-spacing: 3px;
+  }
+
+  #restart {
+    width: min(210px,80%);
+    height: 48px;
+    font-size: 14px;
+  }
+}
+</style>
+<style>
+/* 底图圆章的视觉中心略偏右下，叉号随之作光学校准。 */
+#closeLibrary::before,
+#closeLibrary::after {
+  content: "";
+  position: absolute;
+  left: calc(50% + 1px);
+  top: calc(50% + 4px);
+  display: block;
+  width: 16px;
+  height: 1.6px;
+  border-radius: 2px;
+  background: #4f574b;
+  font: initial;
+  transform-origin: center;
+}
+
+#closeLibrary::before {
+  transform: translate(-50%,-50%) rotate(45deg);
+}
+
+#closeLibrary::after {
+  transform: translate(-50%,-50%) rotate(-45deg);
+}
+
+.completed-actions {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  width: 100%;
+}
+
+#restart,
+#completedReturn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 190px;
+  height: 50px;
+  box-sizing: border-box;
+  margin: 0;
+  padding: 6px 18px;
+  border: 0;
+  background:
+    url("images/ui-elements-no-text/panels/button-selected.png")
+    center / 100% 100% no-repeat;
+  color: #f1e7c9;
+  font-size: 14px;
+  letter-spacing: 2px;
+  white-space: nowrap;
+  transition: transform .22s ease,filter .22s ease;
+}
+
+#restart:hover,
+#completedReturn:hover {
+  transform: translateY(-2px);
+  filter: brightness(1.06);
+}
+
+#restart:active,
+#completedReturn:active {
+  transform: translateY(0) scale(.97);
+}
+
+@media (max-width: 600px) {
+  .completed-actions {
+    gap: 7px;
+  }
+
+  #restart,
+  #completedReturn {
+    width: calc(50% - 4px);
+    height: 46px;
+    padding: 5px 8px;
+    font-size: 12px;
+    letter-spacing: 1px;
+  }
+}
+</style>
+
+<script>
+document.querySelector("#completedReturn").onclick=returnToOverview;
+</script>
+<style>
+/* 首页书架背景。图片与 HTML 同级的 images/study-bookshelf.png。 */
+.scene:not(.focused) {
+  background: #f0e4d2 url("images/study-bookshelf.png") center / 100% 100% no-repeat;
+}
+
+/* 选字页背景。把刚生成的图片命名为 poem-words-bg.png，放进 images 文件夹。 */
+.scene.focused {
+  background: #f2ecdf url("images/poem-words-bg.png") center / 100% 100% no-repeat;
+}
+
+/* 以书房画面宽高的百分比定位三件食器。每件的 x、y、宽、高写在按钮的 style 中。 */
+.scene:not(.focused) .vessel {
+  left: var(--home-x);
+  top: var(--home-y);
+  width: var(--home-width);
+  height: var(--home-height);
+  margin-left: 0;
+  transform: translate(-50%, -50%);
+  z-index: 5;
+  transition: transform .36s cubic-bezier(.2,.8,.25,1), filter .36s ease;
+}
+
+.scene:not(.focused) .vessel:is(:hover, :focus-visible) {
+  transform: translate(-50%, calc(-50% - 9px)) scale(1.04);
+}
+
+.scene:not(.focused) .vessel .object {
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  transform: none;
+  filter: drop-shadow(0 7px 5px rgba(59, 46, 31, .25));
+  transition: filter .36s ease;
+}
+
+.scene:not(.focused) .vessel:is(:hover, :focus-visible) .object {
+  filter: drop-shadow(0 0 2px rgba(255, 248, 204, .95))
+          drop-shadow(0 0 10px rgba(239, 207, 139, .75))
+          drop-shadow(0 9px 7px rgba(59, 46, 31, .23));
+}
+
+.scene:not(.focused) .vessel .vessel-photo {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  object-position: center bottom;
+}
+
+.scene:not(.focused) .vessel .name {
+  display: none;
+}
+
+/* 食器旁的书架垂挂牌，沿用原有蓝色牌面素材。 */
+.scene:not(.focused) .vessel .vessel-type {
+  position: absolute;
+  display: flex;
+  visibility: visible;
+  opacity: 1;
+  z-index: 10;
+  background: url("images/ui-elements-no-text/controls/tag-blue.png") center / 100% 100% no-repeat;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+  top: -5px;
+  right: 5px;
+  width: 50px;
+  height: 76px;
+  padding: 15px 12px 9px;
+  font-size: 15px;
+  writing-mode: vertical-rl;
+}
+
+/* 三块挂牌分别贴近器物外沿；可在这里单独微调 top / right。 */
+.scene:not(.focused) .vessel[data-kind="0"] .vessel-type { top: -4px; right: 8px; }
+.scene:not(.focused) .vessel[data-kind="1"] .vessel-type { top: -23px; right: -30px; }
+.scene:not(.focused) .vessel[data-kind="2"] .vessel-type { top: -3px; right: 0; }
+
+.scene:not(.focused) .intro {
+  top: 55px;
+}
+
+.scene:not(.focused) .intro h1 {
+  font-family: "STXingkai", "华文行楷", "FZShuTi", "方正舒体", "STKaiti", "KaiTi", cursive;
+  font-weight: normal;
+  letter-spacing: 6px;
+  font-size: clamp(28px, 3.3vw, 46px);
+  margin: 8px 0;
+}
+
+@media (max-width: 600px) {
+  .scene:not(.focused) .vessel {
+    transform: translate(-50%, -50%) scale(.72);
+  }
+}
+
+/* 诗词小档案：诗句居中，器物注释放右侧，长框承载诗词解说。 */
+#reader {
+  padding: 26px 48px 48px;
+}
+
+/* 档案从画面下方缓慢升起，出现后保持原尺寸。 */
+@keyframes archiveRise {
+  from { opacity: .12; transform: translate(-50%, 145px); }
+  to { opacity: 1; transform: translate(-50%, 0); }
+}
+
+.scene.reading-reveal #reader {
+  animation: archiveRise 1080ms cubic-bezier(.16,.62,.26,1) both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .scene.reading-reveal #reader { animation: none; }
+}
+
+#reader #poemLayout {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 155px;
+  margin: 8px 26px 14px;
+}
+
+#reader #poemText {
+  width: 100%;
+  padding: 0;
+  text-align: center;
+}
+
+#reader #artifactNote {
+  position: absolute;
+  right: 0;
+  top: 50%;
+  width: 150px;
+  transform: translateY(-50%);
+  text-align: left;
+  padding: 10px 0 10px 16px;
+  border-left: 1px solid rgba(112, 129, 109, .32);
+  color: #65746a;
+}
+
+#reader #artifactNote strong {
+  display: block;
+  margin-bottom: 6px;
+  color: #65877e;
+  font-size: 18px;
+  font-weight: normal;
+  letter-spacing: 2px;
+}
+
+#reader #artifactNote p {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.7;
+}
+
+#reader #artifactInfo {
+  display: flex;
+  align-items: center;
+  min-height: 100px;
+  margin: 12px 0 4px;
+  padding: 18px 38px;
+}
+
+#reader #artifactInfo #explanation {
+  width: 100%;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  color: #596960;
+  font-size: 15px;
+  line-height: 1.7;
+  text-align: center;
+}
+
+#reader #nextPoem {
+  margin: 12px auto 10px;
+}
+
+@media (max-width: 600px) {
+  #reader { padding: 22px 24px 40px; }
+  #reader #poemLayout {
+    display: block;
+    margin: 5px 8px 10px;
+  }
+  #reader #artifactNote {
+    position: static;
+    width: auto;
+    transform: none;
+    margin: 12px auto 0;
+    padding: 5px 0 0;
+    border-left: 0;
+    border-top: 1px solid rgba(112, 129, 109, .32);
+    text-align: center;
+  }
+  #reader #artifactNote p { font-size: 11px; }
+  #reader #artifactInfo { padding: 14px 22px; }
+  #reader #artifactInfo #explanation { font-size: 12px; }
+}
+</style>
+
+<!-- 新版场景与《七步诗》画卷示例；坐标集中在下方 CSS，便于自行微调。 -->
+<style>
+/* 首页使用 study-bookshelf.png；拾字页请放入用户自己的 poem-words-bg.png（四卷架、空桌面版本）。 */
+.scene:not(.focused){background:#eee4d5 url("images/study-bookshelf.png") center/100% 100% no-repeat!important}
+.scene.focused{background:#eee4d5 url("images/poem-words-bg.png") center/100% 100% no-repeat!important}
+/* 首页坐标：--home-x 左右，--home-y 上下；--home-width/height 控制点击区大小。 */
+.scene:not(.focused) .vessel[data-kind="0"]{--home-x:24%;--home-y:25%;--home-width:235px;--home-height:190px}
+.scene:not(.focused) .vessel[data-kind="1"]{--home-x:24%;--home-y:47%;--home-width:220px;--home-height:165px}
+.scene:not(.focused) .vessel[data-kind="2"]{--home-x:24%;--home-y:71%;--home-width:230px;--home-height:190px}
+/* 挂牌坐标：top 越大越往下；right 越大越往左。 */
+.scene:not(.focused) .vessel .vessel-type{top:4px!important;right:-20px!important}
+.scene:not(.focused) .vessel[data-kind="1"] .vessel-type{top:-4px!important;right:-17px!important}
+.scene:not(.focused) .intro{left:67%!important;top:7%!important;transform:translateX(-50%)!important;width:45%!important}
+/* 原版散字算法完全保留，只缩小活动区域，避免字进入左侧画卷架。 */
+.scene.focused #field{left:25%!important;right:5%!important;top:190px!important;height:calc(100% - 360px)!important}
+@media(max-width:600px){.scene.focused #field{left:24%!important;right:3%!important;top:170px!important;height:calc(100% - 330px)!important}}
+/* 画卷架四个独立交互位置；背景图上的四卷位于左侧 0–22%。 */
+#scrollRack{position:absolute;z-index:12;inset:0;display:none;pointer-events:none}
+.scene.focused #scrollRack{display:block}
+.scroll-slot{position:absolute;left:4.1%;width:17%;height:8%;transform:translateY(-50%);background:transparent;border:0;outline:0;cursor:pointer;pointer-events:auto;color:#655546;text-shadow:0 1px 2px #fff;font:15px KaiTi,serif}
+.scroll-slot:nth-child(1){top:35%}.scroll-slot:nth-child(2){top:47%}.scroll-slot:nth-child(3){top:59%}.scroll-slot:nth-child(4){top:71%}
+.scroll-slot:hover,.scroll-slot:focus-visible{color:#316458;text-shadow:0 0 4px #fff;outline:none}
+.scroll-slot.done{color:#476d61}
+/* 展开时隐藏旧档案视觉层，保留它的原有拾字逻辑和“收下此诗”按钮。 */
+.scene.qibu-open #reader{visibility:hidden!important}
+.scene.qibu-open .vessel.selected{visibility:hidden!important}
+.scene.qibu-open #field{z-index:40}
+.scene.qibu-open.reading-open #field{z-index:6}
+#qibuScroll[hidden]{display:none!important}
+#qibuScroll{position:absolute;z-index:35;left:25%;top:24%;width:70%;height:62%;display:flex;align-items:stretch;justify-content:center;transform-origin:8% 50%;animation:scrollFly .65s cubic-bezier(.22,.65,.22,1) both;color:#4a453b}
+@keyframes scrollFly{from{transform:translate(var(--open-dx,-62%),var(--open-dy,-5%)) scale(.08);opacity:.55}to{transform:translate(0,0) scale(1);opacity:1}}
+#qibuScroll.closing{animation:scrollReturn .72s cubic-bezier(.45,0,.8,.55) forwards}
+#qibuScroll.closing .scroll-paper{animation:none}
+@keyframes paperClose{to{width:0;opacity:.65}}
+@keyframes scrollReturn{from{transform:translate(0,0) scale(1);opacity:1}to{transform:translate(-62%,-5%) scale(.12);opacity:0}}
+.scroll-rod{width:3.6%;flex:none;position:relative;border-radius:13px;background:repeating-linear-gradient(90deg,#684a37 0%,#a77e57 17%,#d2ad79 42%,#835b3d 72%,#c09768 90%);box-shadow:inset 2px 0 4px #f7d6a488,inset -3px 0 5px #4c392d88,1px 4px 9px #66503966;z-index:2}
+.scroll-rod::before,.scroll-rod::after{content:"";position:absolute;left:-12%;width:124%;height:15px;border-radius:50%;background:radial-gradient(ellipse,#ddbd8a 5%,#8b6344 70%,#5e432f 100%);box-shadow:0 2px 3px #463b3166}
+.scroll-rod::before{top:-7px}.scroll-rod::after{bottom:-7px}
+.scroll-paper{width:93%;overflow:hidden;background:#f4e9d3;box-shadow:inset 0 0 35px #b49b7666,0 10px 22px #4b392844;border-top:10px solid #aa8c66;border-bottom:10px solid #aa8c66;animation:unroll 1s .65s ease-out both;position:relative}
+.scroll-paper::before{content:"";position:absolute;inset:0;z-index:1;pointer-events:none;opacity:.24;mix-blend-mode:multiply;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180' viewBox='0 0 180 180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.5' numOctaves='3' seed='7'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23n)' opacity='.3'/%3E%3C/svg%3E")}
+.scroll-paper::after{content:"";position:absolute;inset:10px 13px;z-index:1;pointer-events:none;border:1px solid #b8a58080;box-shadow:inset 0 0 0 4px #e6d5b25e}
+@keyframes unroll{from{width:0;opacity:.2}to{width:93%;opacity:1}}
+.scroll-scene{position:absolute;left:3%;top:5%;width:68%;height:88%;object-fit:contain;opacity:0;mask-image:radial-gradient(ellipse 75% 72% at center,#000 68%,transparent 100%);animation:inkAppear 1.2s 1.35s ease-out forwards}
+.scroll-scene.poet-motion{clip-path:inset(0 0 0 53%);transform-origin:80% 85%;animation:inkAppear 1.2s 1.35s ease-out forwards,poetSway 4.5s 2.6s ease-in-out infinite alternate}
+@keyframes poetSway{from{transform:rotate(-.8deg) translateY(0)}to{transform:rotate(.8deg) translateY(-4px)}}
+@keyframes inkAppear{from{opacity:0;filter:blur(10px)}to{opacity:1;filter:blur(0)}}
+.qibu-caption{position:absolute;z-index:4;left:72%;top:22%;width:25%;height:56%;padding:10px 2px;text-align:center;font:clamp(18px,1.7vw,28px) KaiTi,serif;letter-spacing:.05em;cursor:pointer;background:#f5ead2d9;border:1px solid #b5a17b96;box-shadow:0 2px 8px #9e83513d;color:#3e453d;opacity:1!important}
+.qibu-caption::before{content:"";display:block;width:30%;height:1px;margin:2px auto 14px;background:#a98b62}
+.qibu-caption strong{display:block;margin-bottom:14px;font-size:clamp(15px,1.3vw,22px);font-weight:normal;letter-spacing:.2em}
+.qibu-caption .qibu-line{display:block;line-height:1.3;white-space:nowrap}
+.qibu-caption .qibu-line span{display:inline-block}
+#qibuScroll:not(.poem-ready) .target-line{visibility:hidden}
+#qibuScroll.poem-ready .target-line{visibility:visible}
+#qibuScroll{--artifact-ink:#a65e3f}
+#qibuScroll .artifact-word{color:var(--artifact-ink);font-weight:700;text-shadow:none}
+#qibuScroll .qibu-line .artifact-word{display:inline-block}
+.qibu-caption small{display:block;margin-top:20px;font-size:clamp(12px,1vw,16px);letter-spacing:0;color:#6f785d}
+.qibu-caption:hover small,.qibu-caption:focus-visible small{color:#2d7567;text-decoration:underline}
+.qibu-poet{position:absolute;left:44%;top:10%;width:24%;height:76%;border:0;background:transparent;cursor:pointer}
+.qibu-bubble{position:absolute;z-index:8;left:42%;top:2%;max-width:31%;padding:13px 18px;background:#fff9e9;border:1px solid #9c8d71;border-radius:22px;box-shadow:0 4px 10px #725d3d33;font:16px/1.5 KaiTi,serif;pointer-events:none}
+.qibu-bubble::after{content:"";position:absolute;left:35%;bottom:-11px;border:11px solid transparent;border-top-color:#fff9e9;border-bottom:0}
+.qibu-poet::after{content:"轻点曹植";position:absolute;left:10%;bottom:2%;padding:4px 9px;border-radius:12px;background:#fff8e8d9;color:#53695e;font:13px KaiTi,serif;white-space:nowrap;box-shadow:0 2px 5px #5e4a3033}
+.qibu-close{position:absolute;right:3%;top:2%;z-index:5;border:0;border-radius:50%;background:#f6ead2;color:#544439;font-size:25px;cursor:pointer}
+.qibu-flame{position:absolute;left:7%;top:20%;width:31%;height:66%;border:0;background:transparent;cursor:pointer}
+.qibu-flame::after{content:"";position:absolute;left:23%;bottom:5%;width:58%;height:24%;border-radius:50%;background:#df8b40;filter:blur(18px);opacity:.2;animation:emberGlow 2s ease-in-out infinite alternate;pointer-events:none}
+@keyframes emberGlow{to{opacity:.65;transform:scale(1.15)}}
+#qibuScroll.ember .scroll-scene{filter:sepia(.18) saturate(1.25)}
+@media(max-width:700px){#qibuScroll{left:22%;top:26%;width:75%;height:54%}.qibu-bubble{font-size:12px}.scroll-slot{font-size:11px}}
+@media(prefers-reduced-motion:reduce){#qibuScroll,.scroll-paper,.scroll-scene{animation:none;opacity:1}}
+/* 生图卷轴素材：纸面和木轴来自 images/scroll-blank.png，内容仍是可点击的网页元素。 */
+#qibuScroll{left:24%;top:15%;width:73%;height:auto;aspect-ratio:1672/940;display:block;isolation:isolate}
+#qibuScroll.poem-ready{z-index:45}
+#qibuScroll::before{content:"";position:absolute;inset:0;z-index:-1;background:url("images/scroll-blank.png") center/100% 100% no-repeat;animation:scrollReveal .85s .55s cubic-bezier(.22,.62,.18,1) both}
+#qibuScroll .scroll-rod{display:none!important}
+@keyframes scrollReveal{from{clip-path:inset(0 97.5% 0 0)}to{clip-path:inset(0 0 0 0)}}
+@keyframes paperReveal{from{opacity:0}to{opacity:1}}
+#qibuScroll .scroll-paper{position:absolute;inset:0;width:100%;height:100%;overflow:visible;background:transparent;border:0;box-shadow:none;animation:paperReveal .35s 1.35s both}
+#qibuScroll .scroll-paper::before,#qibuScroll .scroll-paper::after{display:none}
+@keyframes scrollImageOpen{0%{transform:scaleX(.035);opacity:.98}70%{transform:scaleX(.82);opacity:1}100%{transform:scaleX(1);opacity:1}}
+@keyframes scrollImageClose{from{transform:scaleX(1)}to{transform:scaleX(.03)}}
+#qibuScroll.closing::before,#qibuScroll.closing .scroll-paper{animation:none}
+#qibuScroll::before,#qibuScroll .scroll-paper{transform-origin:50% 50%}
+#qibuScroll .scroll-scene{left:7%;top:14%;width:54%;height:62%;mask-image:radial-gradient(ellipse 79% 77% at center,#000 68%,transparent 100%)}
+#qibuScroll .qibu-caption{left:65%;top:50%;transform:translateY(-50%);width:30%;height:auto;padding:0;background:transparent;border:0;box-shadow:none;cursor:default;color:#3e4d45;font-size:clamp(13px,1.15vw,19px);opacity:1!important;pointer-events:auto}
+#qibuScroll .qibu-caption::before{display:none}
+#qibuScroll .qibu-caption strong{font-size:clamp(17px,1.4vw,23px);margin-bottom:3px}
+#qibuScroll .qibu-caption .qibu-line{line-height:1.42;letter-spacing:.08em;white-space:nowrap}
+#qibuScroll .qibu-caption small{margin:0 0 15px;color:#7b7d6b}
+#qibuScroll .qibu-read{display:block;position:relative;z-index:80;pointer-events:auto;cursor:pointer;width:72%;margin:25px auto 0;padding:8px 4px;border:1px solid #b6a580;border-radius:18px;background:#fff8e8d9;color:#4f6d62;font:clamp(12px,1vw,17px) KaiTi,serif}
+#qibuScroll .qibu-read:hover,#qibuScroll .qibu-read:focus-visible{background:#f5e8c7;outline:2px solid #6c9185}
+#qibuScroll .qibu-poet{z-index:20;left:42%;top:23%;width:17%;height:48%;cursor:pointer}
+#qibuScroll .qibu-poet::before,#qibuScroll .qibu-poet::after{content:"";display:block;position:absolute;left:37%;top:39%;width:42px;height:42px;border:2px solid rgba(107,148,126,.88);border-radius:50%;background:radial-gradient(circle,rgba(241,245,207,.12) 0%,rgba(232,241,213,.07) 48%,transparent 70%);box-shadow:0 0 0 4px rgba(249,241,209,.35),0 0 14px rgba(99,143,119,.75),inset 0 0 7px rgba(255,247,213,.7);pointer-events:none;animation:poetHalo 2.3s ease-out infinite}
+#qibuScroll .qibu-poet::before{animation:none;opacity:.62;transform:scale(.9)}
+#qibuScroll .qibu-poet::after{animation-delay:.15s}
+@keyframes poetHalo{0%{opacity:0;transform:scale(.68)}22%{opacity:.9}75%{opacity:.5}100%{opacity:0;transform:scale(1.55)}}
+#qibuScroll:has(.qibu-bubble:not([hidden])) .qibu-poet::before,#qibuScroll:has(.qibu-bubble:not([hidden])) .qibu-poet::after{opacity:0;animation:none}
+#qibuScroll .fire-texture{position:absolute;z-index:7;left:7%;top:14%;width:54%;height:62%;object-fit:contain;pointer-events:none;mix-blend-mode:screen;mask-image:radial-gradient(ellipse 18% 16% at 27% 84%,#000 10%,rgba(0,0,0,.75) 43%,transparent 100%);opacity:0;animation:fireTexture 1.25s 1.65s ease-in-out infinite alternate;transform-origin:28% 94%}
+@keyframes fireTexture{from{opacity:.2;transform:translateY(2px) scaleY(.97);filter:saturate(1.05) brightness(1)}to{opacity:.83;transform:translateY(-4px) scaleY(1.09);filter:saturate(1.36) brightness(1.35)}}
+#qibuScroll .scene-poet-layer{filter:drop-shadow(0 0 2px #f6ecd25c);mask-image:linear-gradient(to bottom,#000 0%,#000 76%,transparent 99%)}
+#qibuScroll .scroll-paper:has(.qibu-poet:hover) .scene-poet-layer,#qibuScroll .scroll-paper:has(.qibu-poet:focus-visible) .scene-poet-layer{filter:drop-shadow(0 0 5px #fff4cf) drop-shadow(0 0 8px #b2b89b)}
+#qibuScroll .qibu-talk{position:absolute;z-index:21;left:42%;top:72%;padding:5px 10px;border:1px solid #b8aa8b;border-radius:15px;background:#fff7e9df;color:#516b62;font:clamp(12px,.9vw,16px) KaiTi,serif}
+#qibuScroll .qibu-bubble{z-index:30;left:43%;top:8%;max-width:30%;background:#fff9e9f7}
+#qibuScroll .qibu-bubble{left:23%;top:-8%;width:26%;max-width:none;aspect-ratio:3/2;padding:18px 26px 42px;border:0;border-radius:0;box-shadow:none;background:url("images/speech-bubble.png") center/100% 100% no-repeat;display:flex;align-items:center;justify-content:center;text-align:center;color:#46564c;font:clamp(12px,.95vw,17px)/1.45 KaiTi,serif;pointer-events:none}
+#qibuScroll .qibu-bubble::after{display:none}
+#qibuScroll .qibu-bubble[hidden]{display:none!important}
+#qibuScroll .qibu-flame::after{filter:none;background:radial-gradient(ellipse,#e9a65a8c,transparent 70%);animation:emberGlow 2.8s ease-in-out infinite alternate}
+#qibuScroll .scroll-scene.poet-motion{display:none}
+#qibuScroll .scroll-scene{mask-image:none;clip-path:inset(0 39% 0 0)}
+#qibuScroll .scene-poet-layer{position:absolute;left:10%;top:22%;width:49%;height:53%;object-fit:contain;clip-path:inset(0 0 0 60%);z-index:3;opacity:0;animation:poetInk 1.2s 1.35s ease-out forwards,poetBreath 4.8s 2.6s ease-in-out infinite alternate;transform-origin:78% 79%;pointer-events:none}
+@keyframes poetInk{from{opacity:0}to{opacity:1}}
+@keyframes poetBreath{from{transform:translateY(2px) rotate(-.65deg)}to{transform:translateY(-5px) rotate(.8deg)}}
+#qibuScroll .bean-glow{position:absolute;left:14%;top:42%;width:25%;height:6%;z-index:5;pointer-events:none;border-radius:50%;background:radial-gradient(ellipse at 35% 50%,#f5df9a6b,transparent 45%),radial-gradient(ellipse at 68% 45%,#f7e2a07a,transparent 38%);mix-blend-mode:screen;animation:beanGlimmer 3s ease-in-out infinite alternate}
+@keyframes beanGlimmer{from{opacity:.2;transform:translateY(1px)}to{opacity:.8;transform:translateY(-2px)}}
+#qibuScroll .scene-smoke{display:block;position:absolute;z-index:4;left:19%;top:22%;width:4%;height:21%;border-left:7px solid #e0e4db91;filter:blur(5px);border-radius:50%;opacity:0;pointer-events:none;animation:smokeRise 4s ease-in-out infinite}
+#qibuScroll .smoke-b{left:24%;top:26%;animation-delay:1.8s;height:16%}
+@keyframes smokeRise{0%{opacity:0;transform:translate(0,9px) rotate(-9deg) scale(.7)}30%{opacity:.6}100%{opacity:0;transform:translate(13px,-19px) rotate(13deg) scale(1.4)}}
+#qibuScroll .qibu-flame::before{content:"";position:absolute;left:20%;bottom:4%;width:62%;height:32%;background:radial-gradient(ellipse at 50% 95%,#ffbc6170,transparent 68%);opacity:.65;animation:flamePulse 1.5s ease-in-out infinite alternate;pointer-events:none}
+@keyframes flamePulse{to{opacity:1;transform:scaleX(.82) scaleY(1.35)}}
+#qibuScroll .scene-poet-layer.reacting{animation:poetReact .65s ease-out both}
+@keyframes poetReact{0%,100%{opacity:1;transform:translateY(0) rotate(0)}35%{opacity:1;transform:translateY(-6px) rotate(-.7deg)}65%{opacity:1;transform:translateY(1px) rotate(.3deg)}}
+#qibuScroll .qibu-flame{z-index:18;left:8%;top:30%;width:30%;height:45%}
+#qibuScroll .qibu-close{z-index:30;right:4%;top:16%;width:38px;height:38px}
+@media(max-width:700px){#qibuScroll{left:20%;top:28%;width:79%}#qibuScroll .qibu-caption{font-size:13px}#qibuScroll .qibu-caption strong{font-size:14px;margin-bottom:7px}#qibuScroll .qibu-caption small{font-size:10px;margin-top:7px}#qibuScroll .qibu-read,#qibuScroll .qibu-talk{font-size:10px;padding:3px}}
+@media(prefers-reduced-motion:reduce){#qibuScroll::before,#qibuScroll .scroll-paper{animation:none;clip-path:none}#qibuScroll .scene-poet-layer{animation:none;opacity:1}#qibuScroll .scene-fire-layer{animation:none;opacity:.18}#qibuScroll .scene-smoke{display:none}}
+
+#qibuScroll .poem-lines{max-height:235px;overflow-y:auto;scrollbar-width:thin;scrollbar-color:#9fac9370 transparent}
+#qibuScroll:not(.long-poem) .poem-lines{overflow:visible}
+#qibuScroll.long-poem .qibu-caption{font-size:clamp(12px,1vw,17px)}
+#qibuScroll[data-poem="xishan"] .qibu-caption{font-size:clamp(11px,.92vw,15px)}
+#qibuScroll[data-poem="xishan"] .poem-lines{max-height:220px}
+#qibuScroll[data-poem="zhurou"] .poem-lines{max-height:215px}
+#qibuScroll:not([data-poem="qibu"]) .bean-glow{display:none}
+/* Four-scroll polish: stable painting eliminates the split through the figure. */
+#qibuScroll .scroll-scene{clip-path:none;mask-image:none}
+#qibuScroll[data-poem="zhurou"] .scroll-scene{mask-image:linear-gradient(to right,transparent 0%,#000 8%,#000 93%,transparent 100%),linear-gradient(to bottom,transparent 0%,#000 7%,#000 90%,transparent 100%);mask-composite:intersect}
+#qibuScroll .scene-poet-layer,#qibuScroll .fire-texture{display:none!important}
+#qibuScroll .qibu-read{display:none!important}
+#qibuScroll .qibu-caption{top:50%;}
+#qibuScroll[data-poem="shiyuan"] .qibu-caption{font-size:clamp(13px,1.05vw,17px)}
+#qibuScroll[data-poem="shiyuan"] .poem-lines{max-height:220px}
+#qibuScroll[data-poem="shiyuan"] .qibu-line{white-space:normal;line-height:1.4}
+#qibuScroll[data-poem="shiyuan"] .qibu-poet{left:8%;top:20%;width:24%;height:51%}
+#qibuScroll[data-poem="zhurou"] .qibu-poet{left:13%;top:22%;width:24%;height:52%}
+#qibuScroll[data-poem="xishan"] .qibu-poet{left:9%;top:22%;width:24%;height:55%}
+#qibuScroll .scene-smoke{left:19%;top:23%;height:21%;border-left-width:7px;filter:blur(4px);animation:storySteam 4.6s ease-in-out infinite}
+#qibuScroll .smoke-b{left:24%;top:26%;height:16%;animation-delay:2.1s}
+@keyframes storySteam{0%{opacity:0;transform:translate(0,17px) rotate(-13deg) scale(.58)}22%{opacity:.8}65%{opacity:.6}100%{opacity:0;transform:translate(17px,-48px) rotate(14deg) scale(1.42)}}
+#qibuScroll[data-poem="zhurou"] .scene-smoke{left:31%;top:24%;height:18%;animation-duration:5.5s}
+#qibuScroll[data-poem="zhurou"] .smoke-b{left:35%;top:28%;height:13%;animation-delay:2.6s}
+#qibuScroll[data-poem="xishan"] .scene-smoke{left:30%;top:23%;height:20%;animation-duration:3.9s}
+#qibuScroll[data-poem="xishan"] .smoke-b{left:34%;top:27%;height:17%;animation-delay:1.5s}
+#qibuScroll[data-poem="shiyuan"] .scene-smoke{left:39%;top:18%;height:18%;animation-duration:4.8s}
+#qibuScroll[data-poem="shiyuan"] .smoke-b{left:43%;top:21%;height:16%;animation-delay:2.3s}
+#qibuScroll[data-poem="zhurou"] .qibu-flame::before,#qibuScroll[data-poem="shiyuan"] .qibu-flame::before{opacity:.13;background:radial-gradient(ellipse at 50% 95%,#e8944870,transparent 68%)}
+#qibuScroll[data-poem="xishan"] .qibu-flame::before{opacity:.25}
+#qibuScroll[data-poem="zhurou"] .qibu-flame{left:25%;top:48%;width:24%;height:27%}
+#qibuScroll[data-poem="xishan"] .qibu-flame{left:25%;top:48%;width:22%;height:28%}
+#qibuScroll[data-poem="shiyuan"] .qibu-flame{left:35%;top:43%;width:20%;height:26%}
+/* Scene-specific speech direction and motion. The text itself is never mirrored. */
+#qibuScroll .qibu-bubble{left:20%;top:-9%;width:32%;max-width:none;background:none;isolation:isolate}
+#qibuScroll .qibu-bubble::before{content:"";position:absolute;inset:0;z-index:0;background:url("images/speech-bubble.png") center/100% 100% no-repeat;transform:scaleX(-1);pointer-events:none}
+#qibuScroll[data-poem="qibu"] .qibu-bubble::before{transform:none}
+#qibuScroll .qibu-bubble .bubble-text{position:relative;z-index:1}
+#qibuScroll .scroll-scene{left:9%;width:58%}
+#qibuScroll .scene-smoke{left:23%}
+#qibuScroll .smoke-b{left:28%}
+#qibuScroll[data-poem="zhurou"] .scene-smoke{left:35%}
+#qibuScroll[data-poem="zhurou"] .smoke-b{left:39%}
+#qibuScroll[data-poem="xishan"] .scene-smoke{left:34%}
+#qibuScroll[data-poem="xishan"] .smoke-b{left:38%}
+#qibuScroll[data-poem="shiyuan"] .scene-smoke{left:43%}
+#qibuScroll[data-poem="shiyuan"] .smoke-b{left:47%}
+#qibuScroll[data-poem="qibu"] .qibu-poet{left:46%}
+#qibuScroll[data-poem="zhurou"] .qibu-poet{left:17%}
+#qibuScroll[data-poem="xishan"] .qibu-poet{left:13%}
+#qibuScroll[data-poem="shiyuan"] .qibu-poet{left:12%}
+#qibuScroll[data-poem="zhurou"] .qibu-flame{left:29%}
+#qibuScroll[data-poem="xishan"] .qibu-flame{left:29%}
+#qibuScroll[data-poem="shiyuan"] .qibu-flame{left:39%}
+#qibuScroll .scene-simmer,#qibuScroll .scene-coals{display:none;position:absolute;z-index:5;pointer-events:none;border-radius:50%}
+#qibuScroll[data-poem="zhurou"] .scene-simmer{display:block;left:35%;top:45%;width:8%;height:5%;background:radial-gradient(circle at 22% 45%,#fff9e6aa 0 9%,transparent 18%),radial-gradient(circle at 67% 64%,#fff9e6aa 0 10%,transparent 20%);animation:simmerBubbles 2.2s ease-in-out infinite alternate}
+@keyframes simmerBubbles{from{opacity:.18;transform:translateY(4px) scale(.8)}to{opacity:.75;transform:translateY(-3px) scale(1.14)}}
+#qibuScroll[data-poem="qibu"] .scene-coals{display:block;left:24%;top:64%;width:18%;height:8%;background:radial-gradient(ellipse,#f2a34d66,transparent 72%);animation:coalPulse 1.8s ease-in-out infinite alternate}
+#qibuScroll[data-poem="xishan"] .scene-coals{display:block;left:31%;top:63%;width:13%;height:5%;background:radial-gradient(ellipse,#e99b4e77,transparent 72%);animation:coalPulse 2.7s ease-in-out infinite alternate}
+#qibuScroll[data-poem="shiyuan"] .scene-coals{display:block;left:42%;top:55%;width:10%;height:4%;background:radial-gradient(ellipse,#e99b4e88,transparent 72%);animation:coalPulse 2.4s ease-in-out infinite alternate}
+@keyframes coalPulse{from{opacity:.2;transform:scale(.84)}to{opacity:.8;transform:scale(1.16)}}
+/* Clear, localized motion: the painted figures and utensils remain still. */
+#qibuScroll .scene-smoke{display:none!important}
+#qibuScroll .steam-overlay{display:block;position:absolute;z-index:11;left:21%;top:17%;width:10%;height:27%;overflow:visible;pointer-events:none;filter:blur(.6px)}
+#qibuScroll .steam-overlay .wisp{fill:none;stroke:#8fa5a7;stroke-width:4.2;stroke-linecap:round;opacity:0;animation:visibleSteam 3.3s ease-out infinite;transform-origin:50% 100%}
+#qibuScroll .steam-overlay .wisp-b{stroke:#f7f5e9;stroke-width:5;animation-delay:1.1s}
+#qibuScroll .steam-overlay .wisp-c{stroke:#aab9b9;stroke-width:3.5;animation-delay:2.2s}
+@keyframes visibleSteam{0%{opacity:0;transform:translate(0,17px) scale(.72)}22%{opacity:.72}55%{opacity:.75;transform:translate(7px,-12px) scale(1)}100%{opacity:0;transform:translate(-5px,-39px) scale(1.18)}}
+#qibuScroll[data-poem="zhurou"] .steam-overlay{left:34%;top:26%;width:9%;height:21%}
+#qibuScroll[data-poem="xishan"] .steam-overlay{left:32%;top:23%;width:9%;height:22%}
+#qibuScroll[data-poem="shiyuan"] .steam-overlay{left:42%;top:17%;width:9%;height:22%}
+#qibuScroll .fire-overlay{display:none;position:absolute;z-index:10;left:23%;top:59%;width:12%;height:13%;overflow:visible;pointer-events:none;filter:blur(1.5px)}
+#qibuScroll[data-poem="qibu"] .fire-overlay{display:block}
+#qibuScroll .fire-tongue{fill:#ee8d3c;opacity:.55;transform-origin:50% 100%;animation:flameDance 1.2s ease-in-out infinite alternate}
+#qibuScroll .fire-b{fill:#ffcb6d;opacity:.62;animation-delay:.4s}
+@keyframes flameDance{from{opacity:.35;transform:translateX(-3px) scaleX(.76) scaleY(.82)}to{opacity:.82;transform:translateX(4px) scaleX(1.1) scaleY(1.12)}}
+#qibuScroll[data-poem="zhurou"] .scene-simmer{width:11%;height:6%;left:34%;top:46%;background:radial-gradient(circle at 17% 56%,#fff9e7 0 4px,transparent 6px),radial-gradient(circle at 52% 28%,#fff9e7 0 3px,transparent 5px),radial-gradient(circle at 80% 66%,#fff9e7 0 4px,transparent 6px);animation:simmerBubbles 1.7s ease-in-out infinite alternate}
+#qibuScroll[data-poem="xishan"] .scene-coals,#qibuScroll[data-poem="shiyuan"] .scene-coals{filter:blur(2px);animation-duration:1.5s}
+@media(prefers-reduced-motion:reduce){#qibuScroll .steam-overlay .wisp,#qibuScroll .fire-tongue,#qibuScroll .scene-simmer,#qibuScroll .scene-coals{animation:none;opacity:.55}}
+/* The original painted flames themselves sway; the soft mask confines movement to the hearth. */
+#qibuScroll[data-poem="qibu"] .fire-texture{display:block!important;left:9%;top:14%;width:58%;height:62%;z-index:9;opacity:.5;object-fit:contain;mix-blend-mode:screen;mask-image:radial-gradient(ellipse 13% 15% at 34% 84%,#000 0%,#000b 35%,transparent 100%);transform-origin:34% 84%;animation:paintedFire 0.84s ease-in-out infinite alternate}
+@keyframes paintedFire{from{opacity:.25;transform:translate(-3px,2px) scaleY(.88) rotate(-1.5deg);filter:saturate(1.08) brightness(1.05)}to{opacity:.85;transform:translate(4px,-5px) scaleY(1.16) rotate(2deg);filter:saturate(1.55) brightness(1.45)}}
+#qibuScroll .fire-overlay{left:26%;top:61%;width:10%;height:11%;filter:blur(1px)}
+#qibuScroll .fire-tongue{display:none}
+#qibuScroll .spark{fill:#ffd484;opacity:0;animation:sparkRise 1.25s ease-out infinite}
+#qibuScroll .spark-b{animation-delay:.37s}.fire-overlay .spark-c{animation-delay:.68s}.fire-overlay .spark-d{animation-delay:.94s}
+@keyframes sparkRise{0%{opacity:0;transform:translate(0,11px) scale(.35)}25%{opacity:.9}75%{opacity:.7}100%{opacity:0;transform:translate(9px,-35px) scale(.9)}}
+#qibuScroll[data-poem="zhurou"] .scene-coals{display:block;left:35%;top:63%;width:13%;height:5%;background:radial-gradient(ellipse,#df6c3488,transparent 72%);filter:blur(2px);animation:coalPulse 1.2s ease-in-out infinite alternate}
+@media(prefers-reduced-motion:reduce){#qibuScroll[data-poem="qibu"] .fire-texture,#qibuScroll .spark{animation:none;opacity:.35}}
+/* Reverse the opening: paper rolls back to its left spindle, then returns to its slot. */
+#qibuScroll.closing{transform-origin:0% 50%;animation:foldAndReturn 1.25s cubic-bezier(.3,.05,.5,1) forwards!important}
+#qibuScroll.closing::before,#qibuScroll.closing .scroll-paper{animation:none!important}
+@keyframes foldAndReturn{0%{clip-path:inset(0 0 0 0);transform:translate(0,0) scale(1);opacity:1}58%{clip-path:inset(0 97% 0 0);transform:translate(0,0) scale(1);opacity:1}100%{clip-path:inset(0 97% 0 0);transform:translate(var(--rack-dx),var(--rack-dy)) scale(.1);opacity:0}}
+@media(prefers-reduced-motion:reduce){#qibuScroll.closing{animation:none!important}}
+/* Align the three category tags in one column; leave the first utensil untouched. */
+.scene:not(.focused) .vessel .vessel-type{left:187px!important;right:auto!important;top:-4px!important}
+.scene:not(.focused) .vessel[data-kind="1"] .vessel-photo,.scene:not(.focused) .vessel[data-kind="2"] .vessel-photo{transform:translateY(9px)}
+.sound-controls{display:none!important}
+.scene.focused .vessel.selected{transform:scale(1.2)}
+.scene.focused .vessel.selected .object{width:200px;height:190px;transform:translateY(24px) scale(1.08)}
+/* The painting stays in place; only small regions from the same image move. */
+#qibuScroll .scene-poet-layer,
+#qibuScroll .painting-object-layer,
+#qibuScroll .painting-steam-layer{
+  display:block!important;position:absolute;left:9%;top:14%;width:58%;height:62%;
+  object-fit:contain;pointer-events:none;z-index:4;mask-image:none;
+}
+#qibuScroll .scene-poet-layer{opacity:1;transform-origin:50% 75%;animation:paintingBreath 5.8s ease-in-out infinite alternate}
+#qibuScroll[data-poem="qibu"] .scene-poet-layer{clip-path:polygon(69% 0,100% 0,100% 100%,59% 100%,63% 62%,58% 43%)}
+#qibuScroll[data-poem="zhurou"] .scene-poet-layer{clip-path:polygon(0 0,49% 0,49% 58%,55% 72%,0 80%)}
+#qibuScroll[data-poem="xishan"] .scene-poet-layer{clip-path:polygon(0 14%,39% 14%,43% 65%,49% 83%,0 87%)}
+#qibuScroll[data-poem="shiyuan"] .scene-poet-layer{clip-path:polygon(0 0,47% 0,45% 61%,52% 74%,0 80%)}
+@keyframes paintingBreath{from{transform:translateY(0) rotate(-.12deg)}to{transform:translateY(-2px) rotate(.12deg)}}
+#qibuScroll .painting-object-layer{z-index:5;opacity:.65;animation:paintingObject 2.8s ease-in-out infinite alternate}
+#qibuScroll[data-poem="qibu"] .painting-object-layer{mask-image:radial-gradient(ellipse 20% 6% at 30% 56%,#000 35%,transparent 100%)}
+#qibuScroll[data-poem="zhurou"] .painting-object-layer{mask-image:radial-gradient(ellipse 15% 5% at 45% 60%,#000 25%,transparent 100%)}
+#qibuScroll[data-poem="xishan"] .painting-object-layer{mask-image:radial-gradient(ellipse 13% 5% at 42% 63%,#000 25%,transparent 100%)}
+#qibuScroll[data-poem="shiyuan"] .painting-object-layer{mask-image:radial-gradient(ellipse 12% 5% at 59% 48%,#000 25%,transparent 100%)}
+@keyframes paintingObject{from{transform:translateY(2px);filter:brightness(.98)}to{transform:translateY(-2px);filter:brightness(1.12)}}
+#qibuScroll .painting-steam-layer{z-index:6;opacity:.52;animation:paintingSteam 4.5s ease-in-out infinite}
+#qibuScroll[data-poem="qibu"] .painting-steam-layer{mask-image:radial-gradient(ellipse 23% 36% at 28% 32%,#000 20%,transparent 95%)}
+#qibuScroll[data-poem="zhurou"] .painting-steam-layer{mask-image:radial-gradient(ellipse 11% 17% at 45% 47%,#000 15%,transparent 100%)}
+#qibuScroll[data-poem="xishan"] .painting-steam-layer{mask-image:radial-gradient(ellipse 12% 18% at 42% 53%,#000 15%,transparent 100%)}
+#qibuScroll[data-poem="shiyuan"] .painting-steam-layer{mask-image:radial-gradient(ellipse 14% 24% at 59% 28%,#000 15%,transparent 100%)}
+@keyframes paintingSteam{0%,100%{opacity:.22;transform:translate(0,4px) scale(1)}50%{opacity:.72;transform:translate(4px,-7px) scale(1.025)}}
+#qibuScroll .painting-foliage-layer{display:none;position:absolute;left:9%;top:14%;width:58%;height:62%;object-fit:contain;pointer-events:none;z-index:4;opacity:.48;transform-origin:42% 12%;animation:paintingFoliage 5.6s ease-in-out infinite alternate}
+#qibuScroll[data-poem="zhurou"] .painting-foliage-layer{display:block;mask-image:radial-gradient(ellipse 7% 17% at 42% 11%,#000 25%,transparent 100%)}
+#qibuScroll[data-poem="xishan"] .painting-foliage-layer{display:block;mask-image:radial-gradient(ellipse 27% 14% at 25% 12%,#000 28%,transparent 100%)}
+#qibuScroll[data-poem="shiyuan"] .painting-foliage-layer{display:block;mask-image:radial-gradient(ellipse 20% 18% at 44% 12%,#000 20%,transparent 100%)}
+@keyframes paintingFoliage{from{transform:translateX(-1px) rotate(-.3deg)}to{transform:translateX(2px) rotate(.3deg)}}
+#qibuScroll[data-poem="zhurou"] .fire-texture,
+#qibuScroll[data-poem="xishan"] .fire-texture,
+#qibuScroll[data-poem="shiyuan"] .fire-texture{display:block!important;left:9%;top:14%;width:58%;height:62%;z-index:7;opacity:.35;mix-blend-mode:screen;animation:paintedFire 1.45s ease-in-out infinite alternate}
+#qibuScroll[data-poem="zhurou"] .fire-texture{mask-image:radial-gradient(ellipse 11% 7% at 46% 79%,#000 15%,transparent 100%);transform-origin:46% 79%}
+#qibuScroll[data-poem="xishan"] .fire-texture{mask-image:radial-gradient(ellipse 10% 6% at 42% 84%,#000 15%,transparent 100%);transform-origin:42% 84%}
+#qibuScroll[data-poem="shiyuan"] .fire-texture{mask-image:radial-gradient(ellipse 9% 5% at 61% 67%,#000 15%,transparent 100%);transform-origin:61% 67%}
+@media(prefers-reduced-motion:reduce){#qibuScroll .scene-poet-layer,#qibuScroll .painting-object-layer,#qibuScroll .painting-steam-layer,#qibuScroll .painting-foliage-layer,#qibuScroll .fire-texture{animation:none!important;transform:none!important}}
+/* Keep painted scenery fixed; the duplicated figure included part of its background. */
+#qibuScroll .scene-poet-layer,#qibuScroll .painting-foliage-layer{display:none!important}
+#qibuScroll .qibu-caption{left:48%;width:43%;max-height:none;overflow:visible;scrollbar-width:none}
+#qibuScroll .qibu-caption::-webkit-scrollbar,#qibuScroll .poem-lines::-webkit-scrollbar{display:none}
+#qibuScroll .poem-lines,#qibuScroll[data-poem="xishan"] .poem-lines,#qibuScroll[data-poem="zhurou"] .poem-lines{max-height:none;overflow:visible;scrollbar-width:none}
+#qibuScroll .qibu-bubble{left:39%;top:1%;width:27%}
+#qibuScroll[data-poem="qibu"] .qibu-bubble{left:4%;top:1%;width:30%}
+#qibuScroll .story-video{position:absolute;left:9%;top:17%;width:58%;height:62%;object-fit:contain;z-index:2;pointer-events:none;filter:brightness(1.06) saturate(.88);-webkit-mask-image:linear-gradient(to right,transparent 0%,#000 18%,#000 82%,transparent 100%),linear-gradient(to bottom,transparent 0%,#000 16%,#000 84%,transparent 100%);mask-image:linear-gradient(to right,transparent 0%,#000 18%,#000 82%,transparent 100%),linear-gradient(to bottom,transparent 0%,#000 16%,#000 84%,transparent 100%);-webkit-mask-composite:source-in;mask-composite:intersect}
+#qibuScroll .story-video{
+  mask-size:var(--frame-w,100%) var(--frame-h,100%);
+  mask-position:center;
+  mask-repeat:no-repeat;
+}
+#qibuScroll.video-active .scroll-scene{visibility:hidden}
+#qibuScroll.video-active .painting-object-layer,#qibuScroll.video-active .painting-steam-layer,#qibuScroll.video-active .fire-texture,#qibuScroll.video-active .fire-overlay,#qibuScroll.video-active .scene-coals,#qibuScroll.video-active .bean-glow{display:none!important}
+#qibuScroll.video-active .qibu-caption{left:55%;width:38%}
+#qibuScroll[data-poem="qibu"].video-active .qibu-caption{left:57%;width:36%}
+#qibuScroll.video-active .qibu-poet{top:25%}
+#qibuScroll[data-poem="qibu"].video-active .qibu-poet{top:26%}
+#qibuScroll[data-poem="qibu"].video-active .qibu-flame{top:33%}
+#qibuScroll .qibu-poet::before{display:block!important;left:50%;top:35%;width:36px;height:36px}
+#qibuScroll .qibu-poet::after{display:none!important}
+/* A small sheet of torn xuan paper travels with each picked character. */
+#field .letter{isolation:isolate}
+.scene.focused.scroll-awaiting #field .letter::before{
+  transform:none;filter:drop-shadow(0 1px 1px #71563830);
+}
+.scene.focused #field{pointer-events:auto!important}
+#field .letter{width:54px;height:56px;margin-left:-5px;margin-top:-4px;pointer-events:auto}
+#field .letter::before{content:"";position:absolute;z-index:-1;left:0;top:0;width:54px;height:56px;background:url("images/poem-paper-fragment.png") center/contain no-repeat;pointer-events:none;filter:drop-shadow(0 2px 2px rgba(80,70,50,.16))}
+#field .letter:nth-child(4n+1)::before{transform:rotate(-7deg) scale(.93)}
+#field .letter:nth-child(4n+2)::before{transform:rotate(5deg) scale(1.04)}
+#field .letter:nth-child(4n+3)::before{transform:rotate(-2deg) scale(.98)}
+.scroll-slot{display:flex;align-items:center;justify-content:center;text-align:center;white-space:nowrap}
+.scroll-slot{left:2.65%;padding:0;line-height:1;font-family:"xinjinhua-page",serif!important;font-weight:400}
+.scroll-slot.done,.scroll-slot:not(.ready){color:#374e46;text-shadow:none}
+.scroll-slot .rack-title{position:relative;letter-spacing:.14em;text-indent:.14em;font-size:1.08em;line-height:1.35}
+.scroll-slot .rack-title:empty{display:none}
+.scroll-slot:nth-child(1){--tilt:-1.2deg}
+.scroll-slot:nth-child(2){--tilt:-1.9deg}
+.scroll-slot:nth-child(3){--tilt:-2.5deg}
+.scroll-slot:nth-child(4){--tilt:-3.4deg}
+.scroll-slot .rack-title{
+  transform:rotate(var(--tilt));pointer-events:none;
+  background:linear-gradient(165deg,#843816 15%,#ad5728 48%,#873718 78%);
+  background-clip:text;color:transparent;
+  text-shadow:0 .035em .055em #87371824;
+}
+.scroll-slot:hover .rack-title,.scroll-slot:focus-visible .rack-title{color:#89472f}
+.scroll-slot:nth-child(2){top:46%}
+.scroll-slot:nth-child(3){top:57%}
+.scroll-slot:nth-child(4){top:68%}
+.scene:not(.focused) .intro{display:none}
+.scene.focused header{visibility:hidden;pointer-events:none}
+.scene.scroll-flying #field{z-index:20;pointer-events:none}
+.scroll-slot.ready{color:#315e50;font-weight:bold;text-shadow:0 0 5px #fff9e5}
+.scroll-slot.ready::before{content:"";position:absolute;left:50%;top:50%;width:46px;height:46px}
+.scroll-slot.ready::before,#qibuScroll .qibu-poet::before{
+  border:2.5px solid #fff;border-radius:50%;background:transparent;
+  pointer-events:none;opacity:1;transform:translate(-50%,-50%);
+  box-shadow:0 0 5px 2px #fff,0 0 16px 6px #ffffffbf,0 0 26px 9px #ffffff66,inset 0 0 8px 2px #ffffffcf;
+  animation:verseWhiteHalo 2s ease-in-out infinite;
+}
+.scroll-slot.ready::after{display:none}
+@keyframes verseWhiteHalo{
+  0%,100%{opacity:.76;transform:translate(-50%,-50%) scale(.9)}
+  50%{opacity:1;transform:translate(-50%,-50%) scale(1.12)}
+}
+@media(prefers-reduced-motion:reduce){
+  .scroll-slot.ready::before,#qibuScroll .qibu-poet::before{animation:none}
+}
+#qibuScroll .qibu-caption small,#qibuScroll .qibu-caption:hover small,#qibuScroll .qibu-caption:focus-visible small{text-decoration:none!important;border:0!important}
+#qibuScroll .qibu-close{top:14%;right:3%;width:72px;height:72px;display:grid;place-items:center;padding:0;background:transparent;font-size:0;z-index:90;touch-action:manipulation}
+#qibuScroll .qibu-close::before{content:"×";width:42px;height:42px;display:grid;place-items:center;border-radius:50%;background:#f6ead2;color:#544439;font:27px/1 serif;box-shadow:0 2px 6px #61492b33;pointer-events:none}
+#qibuScroll .qibu-close:hover::before,#qibuScroll .qibu-close:focus-visible::before{background:#fff5de;box-shadow:0 0 0 3px #d7bb8577,0 3px 9px #61492b44}
+#qibuScroll[data-poem="minnong"] .qibu-poet{left:29%;top:18%;width:23%;height:43%}
+#qibuScroll[data-poem="xinglu"] .qibu-poet{left:10%;top:16%;width:29%;height:58%}
+#qibuScroll[data-poem="kezhong"] .qibu-poet{left:11%;top:22%;width:25%;height:50%}
+#qibuScroll[data-poem="dadong"] .qibu-poet{left:25%;top:35%;width:10%;height:14%}
+#qibuScroll[data-poem="liangzhou"] .qibu-poet{left:9%;top:18%;width:22%;height:58%}
+#qibuScroll[data-poem="jiangjin"] .qibu-poet{left:12%;top:14%;width:27%;height:58%}
+#qibuScroll[data-poem="yuexia"] .qibu-poet{left:14%;top:22%;width:25%;height:53%}
+#qibuScroll[data-poem="juaner"] .qibu-poet{left:15%;top:22%;width:24%;height:58%}
+#qibuScroll[data-poem="minnong"] .qibu-flame,#qibuScroll[data-poem="xinglu"] .qibu-flame,#qibuScroll[data-poem="kezhong"] .qibu-flame,#qibuScroll[data-poem="dadong"] .qibu-flame,#qibuScroll[data-poem="liangzhou"] .qibu-flame,#qibuScroll[data-poem="jiangjin"] .qibu-flame,#qibuScroll[data-poem="yuexia"] .qibu-flame,#qibuScroll[data-poem="juaner"] .qibu-flame{display:none}
+#qibuScroll[data-poem="minnong"] .story-utensil-glow{left:13%;top:51%;width:26%;height:17%}
+#qibuScroll[data-poem="xinglu"] .story-utensil-glow{left:32%;top:58%;width:16%;height:12%}
+#qibuScroll[data-poem="kezhong"] .story-utensil-glow{left:33%;top:52%;width:19%;height:16%}
+#qibuScroll[data-poem="dadong"] .story-utensil-glow{left:12%;top:46%;width:31%;height:24%}
+#qibuScroll[data-poem="liangzhou"] .story-utensil-glow{left:22%;top:47%;width:18%;height:15%}
+#qibuScroll[data-poem="jiangjin"] .story-utensil-glow{left:30%;top:56%;width:20%;height:15%}
+#qibuScroll[data-poem="yuexia"] .story-utensil-glow{left:13%;top:58%;width:15%;height:17%}
+#qibuScroll[data-poem="juaner"] .story-utensil-glow{left:25%;top:46%;width:13%;height:18%}
+#qibuScroll .qibu-bubble{left:34%;top:1%;width:28%}
+#qibuScroll[data-poem="qibu"] .qibu-bubble{left:13%;top:1%;width:30%}
+#qibuScroll .story-utensil-glow{position:absolute;z-index:8;left:18%;top:45%;width:25%;height:18%;border-radius:50%;pointer-events:none;background:radial-gradient(ellipse,rgba(251,219,139,.22) 0%,rgba(243,178,83,.12) 40%,transparent 75%);mix-blend-mode:screen;filter:blur(9px);animation:utensilBreath 2.8s ease-in-out infinite alternate}
+#qibuScroll[data-poem="zhurou"] .story-utensil-glow{left:27%;top:49%;width:25%;height:18%}
+#qibuScroll[data-poem="xishan"] .story-utensil-glow{left:29%;top:48%;width:20%;height:20%}
+#qibuScroll[data-poem="shiyuan"] .story-utensil-glow{left:36%;top:42%;width:18%;height:20%}
+@keyframes utensilBreath{from{opacity:.28;transform:scale(.92)}to{opacity:.8;transform:scale(1.08)}}
+@media(prefers-reduced-motion:reduce){.scroll-slot.ready,#qibuScroll .story-utensil-glow{animation:none}}
+#qibuScroll[data-poem] .qibu-caption{
+  transform:translateY(-50%) scale(var(--caption-scale,1));
+  transform-origin:center;
+  max-height:none;overflow:visible;
+}
+#qibuScroll .qibu-caption{container-type:inline-size}
+#qibuScroll .vessel-detail{
+  font-size:3.45cqi;
+  position:relative;isolation:isolate;box-sizing:border-box;
+  display:flex;align-items:center;justify-content:center;
+  width:74%;height:19cqi;min-height:0;
+  margin:2.25em auto 0;padding:.54em 5.55em;
+  text-align:left;letter-spacing:.025em;line-height:1.36;
+}
+#qibuScroll .vessel-detail::before{
+  content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;
+  border-style:solid;border-width:.8em 1.85em;border-color:transparent;
+  border-image:url("./images/ui-elements-no-text/panels/button-selected.png") 18 44 fill stretch;
+  filter:drop-shadow(0 .12em .12em #59391324);
+}
+#qibuScroll .detail-photo{
+  position:absolute;display:block;left:1.55em;top:50%;transform:translateY(-50%);
+  width:3.85em;aspect-ratio:1;
+  overflow:hidden;border-radius:50%;background:#f5e6c9;
+  box-shadow:0 0 0 1px #dfbb7a,0 0 0 3px #47391b33;
+}
+#qibuScroll .detail-photo img{display:block;position:absolute;top:0;left:0;width:100%;height:auto;max-width:none}
+#qibuScroll.long-poem .vessel-detail{margin-top:1.55em}
+#qibuScroll .vessel-detail b{
+  color:#fff6de;font-weight:700;
+  display:inline-block;padding:0;background:transparent;
+  letter-spacing:.04em;font-size:1em;
+  text-shadow:none;
+}
+#qibuScroll .vessel-detail p{margin:.2em 0 0;font-size:.88em;color:#fff6de;white-space:pre-line;text-align:center;text-wrap:balance;text-shadow:0 1px 2px #303627}
+#qibuScroll .vessel-detail>div{width:100%;min-width:0;text-align:center}
+#qibuScroll .vessel-detail b,#qibuScroll .vessel-detail p{display:block;width:100%;text-align:center;letter-spacing:0}
+#qibuScroll[data-poem] .vessel-detail{padding:0 5.5em;margin-top:7cqi}
+#qibuScroll[data-poem] .vessel-detail p{font-size:.85em;line-height:1.32}
+#qibuScroll[data-poem] .qibu-caption{left:55%;width:38%}
+#qibuScroll[data-poem="qibu"].video-active .qibu-caption{left:55%;width:38%}
+#qibuScroll[data-poem] .poem-lines{font-size:4cqi}
+#qibuScroll[data-poem].long-poem .poem-lines{font-size:3.35cqi}
+#qibuScroll[data-poem] .qibu-caption strong{font-size:5cqi}
+#qibuScroll[data-poem] .qibu-caption small{font-size:3.25cqi;margin-bottom:3cqi}
+#library{
+  width:min(94vw,155svh);height:auto;aspect-ratio:1672/940;
+  padding:0;border:none;background:transparent url("images/scroll-blank.png") center/100% 100% no-repeat;
+  container-type:inline-size;box-shadow:none;
+}
+#library #closeLibrary{
+  --hit:clamp(52px,6cqi,76px);
+  --face:clamp(34px,3.8cqi,46px);
+  width:var(--hit);height:var(--hit);
+  top:calc(21% - var(--hit)/2);
+  right:calc(max(5.6%,var(--hit)/2) - var(--hit)/2);
+  background-size:var(--face) var(--face);
+  pointer-events:auto;touch-action:manipulation;
+  transform:none;
+}
+#library #closeLibrary::before,#library #closeLibrary::after{
+  top:50%;left:50%;pointer-events:none;
+}
+
+#library #poemList{
+  position:absolute;inset:25% 8% 24%;height:auto;padding:0;display:grid;
+  grid-template-columns:repeat(3,minmax(0,1fr));overflow:visible;
+}
+#library .poem-group{display:grid;grid-template-columns:14% repeat(4,minmax(0,1fr));grid-template-rows:100%;margin:0;padding:0 .6cqi}
+#library .poem-group+.poem-group{border-left:1px solid #98744850}
+#library .poem-group h3{grid-column:1;writing-mode:vertical-rl;align-self:start;justify-self:center;margin:0;padding-top:.55cqi;justify-content:center;font-size:1.65cqi;letter-spacing:.28em;font-family:inherit}
+#library .poem-group h3::before,#library .poem-group h3::after{content:none}
+#library #poemList .poem-entry{
+  grid-template-columns:100%;grid-template-rows:46% 26% 10% 18%;
+  place-items:center;text-align:center;padding:0;margin:0;border:none;gap:0;
+}
+#library #poemList .poem-entry::before{content:none}
+#library .poem-entry-title{writing-mode:vertical-rl;white-space:nowrap;font-size:1.48cqi;letter-spacing:.09em;align-self:center;line-height:1.15}
+#library .entry-photo{position:relative;overflow:hidden;width:4.6cqi;aspect-ratio:1;border-radius:50%;background:#f9edd2;box-shadow:0 0 0 1px #bb945f}
+#library .entry-photo img{position:absolute;top:0;left:0;width:100%;max-width:none;height:auto}
+#library #poemList .poem-entry small{grid-column:1;writing-mode:vertical-rl;text-orientation:upright;font-size:1.32cqi;white-space:nowrap;letter-spacing:.08em;margin:0;color:#635844}
+#library .poem-entry-state{writing-mode:vertical-rl;white-space:nowrap;font-size:1.05cqi;letter-spacing:.12em}
+#verseGuide{
+ position:fixed;inset:max(12px,env(safe-area-inset-top)) 0 auto;margin:0 auto;
+ width:min(660px,calc(100vw - 20px));max-width:none;height:auto;
+ padding:0;border:none;background:transparent;box-shadow:none;overflow:visible;
+}
+#verseGuide,#verseGuide button:focus{outline:none;box-shadow:none}
+#verseGuide::backdrop{background:#251b144d;backdrop-filter:none}
+#verseGuide button{position:relative;display:block;width:100%;padding:0;border:0;background:transparent;color:#514433}
+#verseGuide img{display:block;width:100%;height:auto;aspect-ratio:auto 4.55}
+#verseGuide span,#verseGuide small,#verseTip{font-family:"xinjinhua-page",serif!important;font-weight:400;text-align:center}
+#verseGuide span{position:absolute;inset:0;display:grid;place-content:center;font-size:min(17px,2.85vw);line-height:1.55}
+#verseGuide small{position:absolute;right:13%;bottom:30%;font-size:min(13px,2.2vw);color:#435e51}
+#verseTip{position:fixed;top:7vh;left:50%;transform:translateX(-50%);z-index:100;pointer-events:none;
+ width:min(264px,86vw);aspect-ratio:264/74;background:url('./assets/ui/continue-button.png') center/100% 100% no-repeat;
+ color:#564936;font-size:min(15px,4vw);letter-spacing:.06em}
+#verseTip:not([hidden]){display:grid;place-items:center}
+@media(prefers-reduced-motion:no-preference){
+ #verseGuide[open],#verseTip:not([hidden]){animation:verseAppear .32s ease-out both}
+ @keyframes verseAppear{from{opacity:0;translate:0 -7px}to{opacity:1;translate:0 0}}
+}
+#library #poemList .poem-entry:hover{transform:translateY(-.25cqi);color:#924828}
+@media(max-width:760px){
+ #library{width:96vw;aspect-ratio:1/1.24}
+ #library #poemList{display:flex;overflow-x:auto;scroll-snap-type:x mandatory}
+ #library .poem-group{flex:0 0 100%;box-sizing:border-box;scroll-snap-align:start}
+
+ #library .poem-group h3{font-size:4cqi}
+ #library #poemList{inset-block:21%}
+ #library .poem-entry-title{font-size:3.5cqi}
+ #library .entry-photo{width:9cqi}
+ #library #poemList .poem-entry small{font-size:2.95cqi}
+ #library .poem-entry-state{font-size:2.35cqi}
+}
+#qibuScroll.poem-ready .vessel-detail{animation:detailReveal .6s ease-out both}
+@keyframes detailReveal{from{clip-path:inset(0 48%);opacity:0}to{clip-path:inset(-6%);opacity:1}}
+@media(prefers-reduced-motion:reduce){#qibuScroll.poem-ready .vessel-detail{animation:none}}
+@media(max-width:700px){#qibuScroll .qibu-caption{left:52%;width:43%;max-height:80%;overflow:auto}#qibuScroll .qibu-bubble{left:40%;top:3%;width:37%}#qibuScroll[data-poem="qibu"] .qibu-bubble{left:2%;top:3%;width:39%}}
+</style>
+<div id="scrollRack" aria-label="四首诗的画卷"></div>
+<div id="qibuScroll" hidden role="dialog" aria-label="七步诗画卷">
+  <div class="scroll-rod"></div><div class="scroll-paper">
+    <img class="scroll-scene" src="images/qibu-scene.png" alt="曹植望着釜中豆子与燃烧的豆萁"><video class="story-video" hidden muted loop playsinline preload="none" aria-hidden="true"></video><img class="scene-poet-layer" src="images/qibu-scene.png" alt="" aria-hidden="true"><img class="painting-object-layer" src="images/qibu-scene.png" alt="" aria-hidden="true"><img class="painting-steam-layer" src="images/qibu-scene.png" alt="" aria-hidden="true"><img class="painting-foliage-layer" src="images/qibu-scene.png" alt="" aria-hidden="true"><img class="fire-texture" src="images/qibu-scene.png" alt="" aria-hidden="true"><span class="scene-smoke smoke-a" aria-hidden="true"></span><span class="scene-smoke smoke-b" aria-hidden="true"></span><span class="bean-glow" aria-hidden="true"></span><span class="scene-simmer" aria-hidden="true"></span><span class="scene-coals" aria-hidden="true"></span><svg class="fire-overlay" viewBox="0 0 100 100" aria-hidden="true"><path class="fire-tongue fire-a" d="M18 96 C5 76 22 63 18 46 C37 55 34 38 38 19 C59 43 45 51 57 64 C68 48 63 37 70 29 C92 58 94 74 79 96 Z"/><path class="fire-tongue fire-b" d="M38 96 C30 79 44 66 47 51 C65 68 68 81 60 96 Z"/><circle class="spark spark-a" cx="31" cy="54" r="2.6"/><circle class="spark spark-b" cx="58" cy="46" r="2"/><circle class="spark spark-c" cx="73" cy="61" r="2.3"/><circle class="spark spark-d" cx="44" cy="65" r="1.9"/></svg>
+    <span class="story-utensil-glow" aria-hidden="true"></span><button class="qibu-flame" type="button" aria-label="轻触火焰"></button>
+    <button class="qibu-poet" type="button" aria-label="点击曹植听他说话"></button>
+    <div class="qibu-bubble" hidden role="status" aria-live="polite"><span class="bubble-text"></span></div>
+    <div class="qibu-caption"><strong>七步诗</strong><small>魏 · 曹植</small><div class="poem-lines"><span class="qibu-line">煮豆持作羹，</span><span class="qibu-line">漉菽以为汁。</span><span class="qibu-line target-line">萁在釜下燃，</span><span class="qibu-line target-line">豆在釜中泣。</span><span class="qibu-line">本是同根生，</span><span class="qibu-line">相煎何太急？</span></div></div>
+    <button class="qibu-close" type="button" aria-label="收起画卷">×</button>
+  </div><div class="scroll-rod"></div>
+</div>
+<script>
+(()=>{
+ const scene=document.querySelector('#scene'),rack=document.querySelector('#scrollRack');
+ const scroll=document.querySelector('#qibuScroll'),bubble=scroll.querySelector('.qibu-bubble');
+ const storyVideo=scroll.querySelector('.story-video');
+ function fitVideoMask(){
+   const v=storyVideo;
+   if(!v.videoWidth||!v.videoHeight||!v.clientWidth||!v.clientHeight)return;
+   const scale=Math.min(v.clientWidth/v.videoWidth,v.clientHeight/v.videoHeight);
+   v.style.setProperty('--frame-w',v.videoWidth*scale+'px');
+   v.style.setProperty('--frame-h',v.videoHeight*scale+'px');
+ }
+ new ResizeObserver(fitVideoMask).observe(storyVideo);
+ storyVideo.addEventListener('resize',fitVideoMask);
+ storyVideo.addEventListener('loadeddata',()=>{
+    if(scroll.dataset.poem!==storyVideo.dataset.poem)return;
+   storyVideo.hidden=false;scroll.classList.add('video-active');fitVideoMask();
+   if(!scroll.hidden)storyVideo.play().catch(()=>{});
+ });
+ storyVideo.addEventListener('error',()=>{storyVideo.hidden=true;scroll.classList.remove('video-active')});
+ scene.append(rack,scroll);
+ for(let i=0;i<4;i++){const button=document.createElement('button');button.type='button';button.className='scroll-slot';rack.append(button);}
+ const archivedPoems=new Set();
+ const syncRack=()=>{
+   if(currentKind<0)return;
+   const group=poems.filter(p=>p.kind===currentKind);
+   [...rack.children].forEach((slot,index)=>{slot.hidden=index>=group.length});
+   group.forEach((poem,index)=>{
+     const slot=rack.children[index];
+      let title=slot.querySelector('.rack-title');
+      if(!title){
+        title=document.createElement('span');
+        title.className='rack-title';
+        slot.replaceChildren(title);
+      }
+      title.textContent=archivedPoems.has(poem.id)||readPoems.has(poem.id)?poem.title:'';
+     slot.removeAttribute('title');
+      const ready=mode==='awaiting-scroll'&&currentPoem?.id===poem.id;
+      slot.setAttribute('aria-label',ready?'点击卷轴，展开'+poem.title:readPoems.has(poem.id)?'重温 '+poem.title:poem.title+'卷轴');
+     slot.classList.toggle('done',readPoems.has(poem.id));
+      slot.classList.toggle('ready',ready);
+   });
+ };
+ document.querySelector('#restart').addEventListener('click',()=>{
+   poems.filter(poem=>poem.kind===currentKind).forEach(poem=>archivedPoems.delete(poem.id));
+   syncRack();
+ });
+  function setScrollOrigin(slot){
+    const host=scene.getBoundingClientRect(),box=slot.getBoundingClientRect();
+    scroll.style.setProperty('--open-dx',(box.left+box.width/2-(host.left+host.width*(.25+.70*.08)))+'px');
+    scroll.style.setProperty('--open-dy',(box.top+box.height/2-(host.top+host.height*(.24+.62*.5)))+'px');
+  }
+  async function openPendingScroll(poem,slot){
+    if(mode!=='awaiting-scroll'||currentPoem?.id!==poem.id)return;
+    const ticket=++generation,selected=particles.filter(p=>p.poem.id===poem.id);
+    const fieldBox=field.getBoundingClientRect(),slotBox=slot.getBoundingClientRect();
+    const destination={x:slotBox.left+slotBox.width/2-fieldBox.left-22,y:slotBox.top+slotBox.height/2-fieldBox.top-24};
+    const start=performance.now();
+    showVerseTip();
+    mode='landing';scene.classList.remove('scroll-awaiting');scene.classList.add('scroll-flying');
+  
+    selected.forEach((particle,index)=>{
+      particle.from={x:particle.x,y:particle.y};
+      particle.target={x:destination.x+(particle.column-2)*2,y:destination.y+(particle.row-1)*2};
+      particle.start=start+index*10;particle.duration=reduced.matches?0:650;
+    });
+    await delay(reduced.matches?0:900);
+    if(ticket!==generation)return;
+    selected.forEach(particle=>{particle.node.style.visibility='hidden'});
+    scene.classList.remove('scroll-flying');
+    archivedPoems.add(poem.id);syncRack();
+    configureStoryScroll(poem);setScrollOrigin(slot);
+    scroll.classList.remove('closing','poem-ready');
+    scroll.dataset.dismissed='false';scroll.dataset.revisit='false';
+    if(scroll.hidden)window.inkSound.fx('unroll');scroll.hidden=false;mode='reading';reader.inert=false;
+    setTimeout(()=>{
+      if(ticket===generation&&!scroll.hidden&&scroll.dataset.dismissed!=='true'&&bubble.hidden&&scroll.dataset.poem===poem.id)
+        showVerseTip('点击画卷上的诗人');
+    },reduced.matches?0:1650);
+    scene.classList.add('qibu-open','reading-open');
+    setTimeout(()=>{if(!scroll.hidden&&scroll.dataset.poem===poem.id)scroll.classList.add('poem-ready')},reduced.matches?0:650);
+    playPoetrySound('complete');
+  }
+ const sync=()=>{
+   const open=scroll.dataset.dismissed!=='true'&&scene.classList.contains('reading-open')&&storyIds.has(currentPoem?.id)&&scroll.dataset.poem===currentPoem.id;
+   syncRack();
+   if(open){
+      scroll.classList.remove('closing');if(scroll.hidden)window.inkSound.fx('unroll');scroll.hidden=false;scroll.classList.add('poem-ready');
+      if(!storyVideo.hidden)storyVideo.play().catch(()=>{});
+     if(scroll.dataset.audioStarted!=='true'){scroll.dataset.audioStarted='true';scroll.dispatchEvent(new Event('story-audio'));}
+     if(!scene.classList.contains('qibu-open'))scene.classList.add('qibu-open');
+   }else if(!scene.classList.contains('focused')){
+     if(!scroll.hidden)stopReading();scroll.hidden=true;storyVideo.pause();
+     if(scene.classList.contains('qibu-open'))scene.classList.remove('qibu-open');
+   }
+ };
+ new MutationObserver(sync).observe(scene,{attributes:true,attributeFilter:['class']});
+ const speech={
+  qibu:'你看，我诗里的“釜”就是煮东西用的锅。豆子在釜里受煮，豆萁在釜下燃烧。我写下这同根相煎的场景，心里又难过又气愤。',
+  zhurou:'这口铛就是我下厨用的锅。洗净它，添一点水，让柴火慢慢烧。别急着催，火候到了，肉自然香。',
+  xishan:'我用鼎煎茶，水沸时听着像骤雨落在松林。再看碗里茶沫回旋，像白云与花，这一刻真让人心静。',
+  shiyuan:'你看这座小砖炉和石铫，跟着我走到哪儿都能煎一瓯茶。等水煮开，听它细细作响，就足够让人歇一歇了。',
+  minnong:'盘里的每一粒米，都来自田间的劳作。看见这一餐，也请想一想种田人的辛苦。',
+  xinglu:'杯和箸就在眼前，我却吃不下去。放下它们，再拔剑四顾，前路仍让我茫然。',
+  kezhong:'兰陵酒盛在玉碗里，映出琥珀般的光。主人这样款待我，真让人舍不得离开。',
+  dadong:'簋里盛着饭，旁边放着木匕。看似丰足的器食，也让我想起诗中劳作与不平。',
+  liangzhou:'葡萄酒已经倒进夜光杯，琵琶声又催着我们启程。这一杯还未饮下，边塞的夜就到了。',
+  jiangjin:'月色正好，何必让金樽空着？且举杯尽欢，珍惜眼前这一刻。',
+  yuexia:'花间只有一壶酒，我独自举杯。月亮和影子相伴，仍是一个人的夜。',
+  juaner:'山路难行，我暂且举起兕觥饮一口，想借这一杯排遣心中的忧伤。'
+ };
+ let talkTimer=0;
+ const talk=()=>{
+   shownVerseTips.add('点击画卷上的诗人');
+   showVerseTip();
+   clearInterval(talkTimer);
+   if(!bubble.hidden){bubble.hidden=true;return;}
+   const text=bubble.querySelector('.bubble-text');text.textContent='';bubble.hidden=false;
+  playPoetrySound('talk');
+   const words=speech[scroll.dataset.poem]||'';
+   let index=0;
+   talkTimer=setInterval(()=>{text.textContent+=words[index++];if(index>=words.length)clearInterval(talkTimer);},65);
+ };
+ scroll.querySelector('.qibu-poet').onclick=talk;
+ scroll.querySelector('.qibu-flame').onclick=()=>{playPoetrySound('flame');scroll.classList.toggle('ember')};
+ const synth=window.speechSynthesis;
+ const poemAudio=new Audio();
+ poemAudio.addEventListener('ended',()=>{scroll.dataset.audioState='ended';window.inkSound.duck(false)});
+ let readingToken=0;
+ synth?.getVoices();
+ function stopReading(){
+   window.inkSound.duck(false);
+   readingToken++;
+   poemAudio.pause();
+   synth?.cancel();
+   scroll.dataset.audioState='stopped';
+ }
+ function playPoemAudio(){
+   stopReading();
+   window.inkSound.duck(true);
+   const ticket=readingToken,id=scroll.dataset.poem;
+   const lines=storyFull[id].lines;
+   const pace={jiangjin:.96,liangzhou:.92,juaner:.79,dadong:.8,yuexia:.81};
+   function speak(){
+     if(ticket!==readingToken)return;
+     if(!synth){window.inkSound.duck(false);scroll.dataset.audioState='unavailable';return}
+     const voices=synth.getVoices().filter(v=>/^zh[-_]CN/i.test(v.lang));
+     const voice=[/Yunjian/i,/Yunyang/i,/Yunxi/i,/Yunze/i,/Yunfeng/i,/Kangkang|男/i,/Natural/i].map(re=>voices.find(v=>re.test(v.name))).find(Boolean)||voices[0];
+     let row=0;
+     function recite(){
+       if(ticket!==readingToken)return;
+       if(row>=lines.length){window.inkSound.duck(false);scroll.dataset.audioState='ended';return}
+       const phrase=lines.slice(row,row+2).join('').replace('太行','太航').replace('石铫','石吊').replace('有捄','有求');
+       const u=new SpeechSynthesisUtterance(phrase);
+       if(voice)u.voice=voice;
+       u.lang='zh-CN';u.rate=pace[id]||.87;u.pitch=.96;
+       row+=2;
+       u.onend=()=>setTimeout(recite,row===4?540:360);
+       u.onerror=()=>{if(ticket===readingToken){window.inkSound.duck(false);scroll.dataset.audioState='unavailable'}};
+       scroll.dataset.audioState='playing';
+       synth.speak(u);
+     }
+     recite();
+   }
+   poemAudio.src='./sounds/poem-'+(id==='qibu'?'qibu-full':id)+'-male.mp3';
+   poemAudio.play().catch(()=>{
+     if(ticket!==readingToken)return;
+     if(synth&&!synth.getVoices().length)setTimeout(speak,400);
+     else speak();
+   });
+ }
+ window.addEventListener('pagehide',stopReading);
+ scroll.addEventListener('story-audio',playPoemAudio);
+ scroll.querySelector('.qibu-close').onclick=async()=>{
+   showVerseTip();
+  playPoetrySound('rewind');
+   stopReading();
+   clearInterval(talkTimer);bubble.hidden=true;
+   const revisit=scroll.dataset.revisit==='true';
+   scroll.dataset.dismissed='true';
+   const rackIndex=poems.filter(p=>p.kind===currentKind).findIndex(p=>p.id===scroll.dataset.poem);
+   const slot=rack.children[Math.max(0,rackIndex)],slotBox=slot.getBoundingClientRect(),scrollBox=scroll.getBoundingClientRect();
+   scroll.style.setProperty('--rack-dx',(slotBox.left+slotBox.width/2-scrollBox.left-scrollBox.width*.05)+'px');
+   scroll.style.setProperty('--rack-dy',(slotBox.top+slotBox.height/2-scrollBox.top-scrollBox.height/2)+'px');
+   scroll.classList.add('closing');
+   if(!matchMedia('(prefers-reduced-motion: reduce)').matches)await new Promise(resolve=>setTimeout(resolve,1250));
+   scroll.hidden=true;storyVideo.pause();scroll.classList.remove('closing');
+   if(!revisit&&mode==='reading'&&currentPoem?.id===scroll.dataset.poem)document.querySelector('#nextPoem').click();
+   setTimeout(()=>{scene.classList.remove('qibu-open');syncRack();},revisit?0:850);
+ };
+ for(let index=0;index<4;index++)rack.children[index].onclick=()=>{
+   const poem=poems.filter(p=>p.kind===currentKind)[index];
+    if(!poem||!storyIds.has(poem.id)||!scene.classList.contains('focused')||!scroll.hidden)return;
+    if(mode==='awaiting-scroll'&&currentPoem?.id===poem.id){openPendingScroll(poem,rack.children[index]);return}
+    if(!readPoems.has(poem.id))return;
+   configureStoryScroll(poem);
+  
+    setScrollOrigin(rack.children[index]);
+   scroll.dataset.revisit='true';scroll.dataset.dismissed='false';
+   scroll.dataset.audioStarted='true';scroll.dispatchEvent(new Event('story-audio'));
+   scroll.classList.remove('poem-ready');if(scroll.hidden)window.inkSound.fx('unroll');scroll.hidden=false;scene.classList.add('qibu-open');
+   scroll.style.animation='none';scroll.querySelector('.scroll-paper').style.animation='none';
+   void scroll.offsetWidth;scroll.style.animation='';scroll.querySelector('.scroll-paper').style.animation='';
+   setTimeout(()=>scroll.classList.add('poem-ready'),1100);
+ };
+})();
+</script>
+</body>
+</html>
+

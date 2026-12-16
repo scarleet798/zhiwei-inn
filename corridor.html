@@ -1,0 +1,1283 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>知味客栈 · 完整贴图版</title>
+<link rel="preload" href="./fonts/xinjinhua.ttf" as="font" type="font/ttf" crossorigin>
+<style>
+@font-face{font-family:'SiteFont';src:url('./fonts/InsomniaFangSong-Book.ttf') format('truetype');font-weight:normal;font-style:normal;font-display:swap}
+@font-face{font-family:'BodyFont';src:url('./fonts/xinjinhua.ttf') format('truetype');font-weight:normal;font-style:normal;font-display:swap}
+:root{--paper:#d9c49a;--ink:#38291b;--green:#23443b;--gold:#c7a566}
+*{box-sizing:border-box}html,body,#app{width:100%;height:100%;margin:0;overflow:hidden}
+body{background:var(--paper);color:var(--ink);font-family:'SiteFont',serif}
+body{font-family:'BodyFont',serif!important}
+html body #mapToggle,html body #mapOptions button,html body #islandReturn{font-family:'SiteFont',serif!important}
+canvas{display:block;width:100%;height:100%}
+
+/* ================= 柯南式白闪转场（三层叠加，节奏放慢） ================= */
+/* 第 1 层：全屏白闪 —— 极速闪入，短暂停顿，缓慢消散（总长 2.5s） */
+#whiteFlash {
+    position: fixed; inset: 0; z-index: 100;
+    pointer-events: none;
+    background: #ffffff;
+    opacity: 1;
+    transition: opacity 2.2s ease-out;
+}
+@keyframes flashWhite {
+    0%   { opacity: 0; }
+    4%   { opacity: 1; }   /* ~100ms 极速闪入 */
+    20%  { opacity: 1; }   /* 保持约 500ms */
+    100% { opacity: 0; }   /* 约 2s 缓慢消散 */
+}
+
+/* 第 2 层：横扫光束 —— 从右向左扫过的一道亮带（总长 2.05s） */
+#flashBeam {
+    position: fixed; inset: 0; z-index: 101;
+    pointer-events: none;
+    background: linear-gradient(105deg,
+        rgba(255,255,255,0) 0%,
+        rgba(255,255,255,0) 38%,
+        rgba(255,255,255,0.15) 44%,
+        rgba(255,255,255,1) 50%,
+        rgba(255,255,255,0.15) 56%,
+        rgba(255,255,255,0) 62%,
+        rgba(255,255,255,0) 100%);
+    background-size: 260% 100%;
+    background-position: 135% 0;
+    opacity: 0;
+    
+}
+@keyframes beamSweep {
+    0%   { background-position: 135% 0; opacity: 0; }
+    10%  { opacity: 1; }
+    72%  { background-position: -35% 0; opacity: 1; }
+    100% { background-position: -35% 0; opacity: 0; }
+}
+
+/* 第 3 层：中心光晕爆发 —— 像门开时从中心涌出的光（总长 1.95s） */
+#flashBurst {
+    position: fixed; inset: 0; z-index: 102;
+    pointer-events: none;
+    background: radial-gradient(circle at 50% 48%,
+        rgba(255,255,255,1) 0%,
+        rgba(255,255,255,0.85) 18%,
+        rgba(255,255,255,0.35) 35%,
+        rgba(255,255,255,0) 55%);
+    opacity: 0;
+    transform: scale(0.3);
+    
+}
+@keyframes burstFlash {
+    0%   { opacity: 0; transform: scale(0.3); }
+    8%   { opacity: 1; transform: scale(1); }
+    45%  { opacity: 0.9; transform: scale(1.15); }
+    100% { opacity: 0; transform: scale(1.7); }
+}
+
+/* ================= 导航栏 ================= */
+#nav {
+    position: fixed; left: 20px; top: 18px; z-index: 6;
+    width: 120px; height: 164px;
+}
+
+#mapToggle, #mapOptions button, #islandReturn {
+    width: 120px; height: 164px; padding: 31px 25px 18px;
+    border: 0; outline: 0;
+    background: url('./images/ui-elements-no-text/controls/tag-cream.png') center / 100% 100% no-repeat;
+    color: #55462d;
+    font-family: 'SiteFont',serif;
+    font-size: 19px; font-weight: bold; letter-spacing: 3px;
+    writing-mode: vertical-rl; text-orientation: upright;
+    cursor: var(--pattern-cursor), pointer;
+    filter: drop-shadow(0 6px 7px rgba(45,31,18,.28));
+    transition: transform .28s ease, filter .28s ease, color .28s ease;
+    text-shadow: 0 1px 1px rgba(255,255,255,.55);
+}
+#mapToggle:hover, #mapOptions button:hover, #islandReturn:hover {
+    color: #6f4e27;
+    transform: translateY(-3px);
+    filter: drop-shadow(0 9px 9px rgba(45,31,18,.34)) brightness(1.04);
+}
+#mapToggle:active, #mapOptions button:active, #islandReturn:active { transform: translateY(0) scale(.97); }
+
+#mapOptions { 
+    position: absolute; left: calc(100% + 8px); top: 0;
+    display: flex; flex-direction: row; gap: 8px;
+    opacity: 0; visibility: hidden; pointer-events: none;
+    transform: translateX(-24px) scale(.94);
+    transform-origin: left center;
+    transition: opacity .35s ease, transform .42s cubic-bezier(.2,.8,.2,1), visibility 0s linear .42s;
+}
+#nav.open #mapOptions {
+    opacity: 1; visibility: visible; pointer-events: auto;
+    transform: translateX(0) scale(1);
+    transition-delay: 0s;
+}
+
+#mapOptions button {
+    flex: 0 0 120px;
+    font-size: 20px;
+}
+#mapOptions button.active {
+    color: #8a4a2d;
+    filter: drop-shadow(0 7px 8px rgba(45,31,18,.34)) saturate(1.18);
+}
+
+#islandReturn {
+    position: fixed; right: 18px; top: 18px; z-index: 6;
+}
+
+@media (max-width: 760px) {
+    #nav { left: 10px; top: 10px; width: 88px; height: 120px; }
+    #mapToggle, #mapOptions button, #islandReturn {
+        width: 88px; height: 120px; padding: 23px 17px 12px;
+        font-size: 15px; letter-spacing: 2px;
+    }
+    #mapOptions { left: calc(100% + 4px); gap: 4px; }
+    #mapOptions button { flex-basis: 70px; width: 70px; font-size: 16px; }
+    #islandReturn { right: 10px; top: 10px; }
+}
+
+/* ================= 交互教学 ================= */
+#tutorial, #stairsHint {
+    position: fixed; z-index: 9; left: clamp(18px, 3vw, 48px); bottom: 20px;
+    width: min(340px, calc(100vw - 32px)); aspect-ratio: 1.85;
+    display: none; align-items: center; gap: 12px;
+    padding: 29px 33px 26px 29px;
+    color: #43564f;
+    background: url('./images/ui-elements-no-text/panels/dialog-confirm.png') center / 100% 100% no-repeat;
+    filter: drop-shadow(0 12px 18px rgba(47, 34, 22, .28));
+    transform: translateY(18px);
+    opacity: 0; pointer-events: none;
+    transition: opacity .38s ease, transform .38s ease;
+}
+#tutorial.show { display: flex; }
+#tutorial.visible { opacity: 1; transform: translateY(0); }
+#tutorial.done { color: #49624e; }
+.tutorial-visual { position: relative; flex: 0 0 68px; height: 70px; display: grid; place-items: center; }
+#tutorial[data-step="notice"] .tutorial-visual { display: none; }
+.tutorial-copy { min-width: 0; flex: 1; }
+.tutorial-meta { color: #9a713e; font-size: 12px; letter-spacing: 2px; margin-bottom: 5px; }
+#tutorialCount { display: none; }
+.tutorial-meta { position: absolute; left: 30px; top: 22px; margin: 0; }
+.tutorial-copy { text-align: center; }
+#tutorialTitle, #tutorialDetail, #tutorialPrompt { text-align: center; }
+#tutorialTitle { font-size: 18px; font-weight: bold; letter-spacing: 2px; line-height: 1.35; }
+#tutorialDetail { margin-top: 4px; font-size: 14px; line-height: 1.45; letter-spacing: .8px; opacity: .9; }
+#tutorial[data-step="notice"] #tutorialDetail { margin-top: 8px; font-size: 18px; font-weight: bold; letter-spacing: 2px; color: #52635b; }
+#tutorialPrompt { margin-top: 7px; color: #a26d36; font-size: 12px; letter-spacing: 1px; }
+#tutorial.awaiting #tutorialPrompt { animation: tutorial-prompt 1.1s ease-in-out infinite; }
+
+.mouse-demo, .door-demo, .stairs-demo { display: none; position: relative; }
+#tutorial[data-step="drag"] .mouse-demo, #tutorial[data-step="wheel"] .mouse-demo,
+#tutorial[data-step="door"] .door-demo, #tutorial[data-step="stairs"] .stairs-demo { display: block; }
+.mouse-demo { width: 34px; height: 52px; border: 2px solid #52635b; border-radius: 18px; }
+.mouse-demo::before { content: ""; position: absolute; top: 0; bottom: 25px; left: 50%; border-left: 1px solid rgba(82,99,91,.48); }
+.mouse-button { position: absolute; left: 4px; top: 4px; width: 12px; height: 17px; border-radius: 10px 3px 3px 3px; background: #b57b3d; }
+.mouse-wheel { position: absolute; left: 50%; top: 8px; width: 4px; height: 10px; transform: translateX(-50%); border-radius: 3px; background: #a97038; }
+#tutorial.demonstrating[data-step="drag"] .mouse-demo { animation: tutorial-drag 1.65s ease-in-out infinite; }
+#tutorial.demonstrating[data-step="drag"] .mouse-button { animation: tutorial-click 1.65s ease-in-out infinite; }
+#tutorial.demonstrating[data-step="wheel"] .mouse-wheel { animation: tutorial-wheel 1.1s ease-in-out infinite; }
+.door-demo { width: 45px; height: 66px; border: 3px solid #d4af69; background: linear-gradient(90deg,#735536,#9a7449,#735536); box-shadow: inset 0 0 0 3px rgba(45,30,17,.35); }
+.door-demo::before { content: ""; position: absolute; right: 7px; top: 32px; width: 5px; height: 5px; border-radius: 50%; background: #f0d79c; }
+.door-demo::after { content: ""; position: absolute; width: 15px; height: 15px; border: 2px solid #f0d79c; border-radius: 50%; right: -17px; bottom: 4px; opacity: 0; }
+#tutorial.demonstrating[data-step="door"] .door-demo::after { animation: tutorial-tap 1.25s ease-out infinite; }
+.stairs-demo { width: 64px; height: 54px; border-bottom: 3px solid #d6b36f; }
+.stairs-demo::before { content: ""; position: absolute; left: 4px; bottom: 0; width: 14px; height: 13px; background: #8f6d43; box-shadow: 14px -13px #9d794a, 28px -26px #ad8752, 42px -39px #bd965e; }
+.stairs-demo::after { content: ""; position: absolute; width: 15px; height: 15px; border: 2px solid #f0d79c; border-radius: 50%; right: -2px; top: -7px; opacity: 0; }
+#tutorial.demonstrating[data-step="stairs"] .stairs-demo::after { animation: tutorial-tap 1.25s ease-out infinite; }
+@keyframes tutorial-drag { 0%{transform:translateX(0)} 30%{transform:translateX(-22px)} 70%{transform:translateX(22px)} 100%{transform:translateX(0)} }
+@keyframes tutorial-click { 0%,15%,85%,100%{opacity:.35} 25%,75%{opacity:1} }
+@keyframes tutorial-wheel { 0%,100%{transform:translate(-50%,0)} 50%{transform:translate(-50%,16px)} }
+@keyframes tutorial-tap { 0%{opacity:0;transform:scale(.6)} 35%{opacity:1;transform:scale(1)} 80%,100%{opacity:0;transform:scale(1.8)} }
+@keyframes tutorial-prompt { 0%,100%{opacity:.55} 50%{opacity:1} }
+@media (max-width: 600px) {
+    #tutorial, #stairsHint { left: 12px; bottom: 12px; gap: 7px; padding: 25px 27px 22px 22px; }
+    .tutorial-visual { flex-basis: 58px; transform: scale(.78); }
+    #tutorialTitle { font-size: 15px; }
+    #tutorialDetail { font-size: 12px; }
+}
+
+/* 楼梯入口光圈与楼层提示 */
+#stairsRing {
+      position: fixed;
+      width: 60px; 
+      height: 60px;
+      pointer-events: auto; 
+      cursor: pointer; 
+      top: 0; left: 0; padding: 0; border: none; background: none; border-radius: 50%; 
+      transform: translate(-50%, -50%);
+      z-index: 15;
+    }
+
+    .center-glow {
+      position: absolute;
+      top: 50%; left: 50%;
+      width: 50%;
+      height: 50%;
+      transform: translate(-50%, -50%);
+      background: radial-gradient(circle, rgba(255,255,255,0.8) 0%, rgba(255,255,240,0.3) 50%, rgba(255,255,255,0) 80%);
+      border-radius: 50%;
+      box-shadow: 0 0 10px 2px rgba(255, 255, 220, 0.5);
+      animation: pulse-center 1.5s infinite alternate;
+    }
+
+    .dashed-ring {
+      position: absolute;
+      top: 0; left: 0;
+      width: 100%;
+      height: 100%;
+      border: 1.5px dashed rgba(255, 255, 255, 0.7);
+      border-radius: 50%;
+      box-shadow: 0 0 8px rgba(255, 255, 255, 0.4), inset 0 0 5px rgba(255, 255, 255, 0.4);
+      animation: rotate-ring 8s linear infinite;
+    }
+
+    @keyframes pulse-center {
+      0% { transform: translate(-50%, -50%) scale(0.9); opacity: 0.7; }
+      100% { transform: translate(-50%, -50%) scale(1.1); opacity: 1; }
+    }
+    @keyframes rotate-ring {
+      0% { transform: rotate(0deg); }
+      100% { transform: rotate(360deg); }
+    }
+#stairsHint {
+    display: flex; flex-direction: column; justify-content: center;
+    align-items: center; gap: 8px; text-align: center; padding: 20px;
+    visibility: hidden; box-sizing: border-box;
+    transition: opacity .38s ease, transform .38s ease, visibility 0s linear .38s;
+}
+#stairsHint.show { visibility: visible; opacity: 1; transform: none; transition-delay: 0s; }
+#stairsHint strong { font-size: clamp(15px, 5vw, 18px); letter-spacing: 2px; line-height: 1.35; }
+#stairsHint span { white-space: pre-line; font-size: clamp(12px, 4.3vw, 16px); line-height: 1.65; letter-spacing: 1px; }
+
+/* ================= 房间 UI ================= */
+#roomUI {
+    position: fixed; inset: 0; z-index: 10; display: none; opacity: 0;
+    transition: opacity .45s;
+    background: radial-gradient(circle at 50% 40%, #e8d6ac, #cbb385 65%, #a08a5c);
+    color: #3c2919; justify-content: center; align-items: center; flex-direction: column;
+}
+#cellarFrame {
+    position: absolute; inset: 0; width: 100%; height: 100%; border: 0;
+    background: #211c14;
+}
+#roomUI:has(#cellarFrame) #roomTitle,
+#roomUI:has(#cellarFrame) #roomNote,
+#roomUI:has(#cellarFrame) #return { display: none; }
+#return { z-index: 1; }
+#roomTitle {
+    position: absolute; top: 6%; left: 50%; transform: translateX(-50%);
+    padding: 12px 34px; background: rgba(35, 68, 59, 0.9); color: #f0d9a5;
+    border: 2px solid #c6a15f; border-radius: 4px;
+    font-size: 25px; white-space: nowrap; box-shadow: 0 4px 15px rgba(0,0,0,0.3);
+    letter-spacing: 4px;
+}
+#roomNote { font-size: 16px; opacity: .75; letter-spacing: 2px; margin-top: 20px; }
+#return {
+    position: absolute; right: 30px; bottom: 30px;
+    padding: 12px 28px; background: rgba(35, 68, 59, 0.9);
+    border: 2px solid #c6a15f; border-radius: 4px; color: #f3dfb7;
+    font: inherit; font-size: 16px; letter-spacing: 2px; cursor: var(--pattern-cursor), pointer;
+    transition: all 0.3s; box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+}
+#return:hover { background: #8c3e2a; border-color: #f3dfb7; }
+
+#shade { position: fixed; inset: 0; background: #100b07; opacity: 0; pointer-events: none; z-index: 8; }
+#texWarn { position: fixed; left: 18px; bottom: 18px; z-index: 7; display: none; max-width: 340px; padding: 9px 13px; background: #8c3e2a; color: #fff0cf; font-size: 13px; line-height: 1.6; box-shadow: 0 4px 14px #24170e44; border-radius: 4px; }
+</style>
+<style>
+  :root {
+    --pattern-cursor: url("./images/cursor.png") 0 0;
+    cursor: var(--pattern-cursor), auto;
+  }
+</style>
+<link rel="stylesheet" href="./corridor-plaque.css">
+</head>
+<body>
+<div id="app"></div>
+<div id="whiteFlash"></div>
+<div id="flashBeam"></div>
+<div id="flashBurst"></div>
+<nav id="nav">
+    <button id="mapToggle" aria-expanded="false">客栈楼层</button>
+    <div id="mapOptions">
+        <button data-area="floor1" class="active">一层</button>
+        <button data-area="floor2">二层</button>
+        <button data-area="roof">三层</button>
+    </div>
+</nav>
+<button id="islandReturn" type="button">返回岛屿</button>
+
+<div id="tutorial" data-step="drag" aria-live="polite">
+    <div class="tutorial-visual" aria-hidden="true">
+        <div class="mouse-demo"><i class="mouse-button"></i><i class="mouse-wheel"></i></div>
+        <div class="door-demo"></div>
+        <div class="stairs-demo"></div>
+    </div>
+    <div class="tutorial-copy">
+        <div class="tutorial-meta">交互教学 <span id="tutorialCount" aria-hidden="true"></span></div>
+        <div id="tutorialTitle">拖动视角</div>
+        <div id="tutorialDetail">按住左键，向左、向右各拖动一次。</div>
+        <div id="tutorialPrompt">请先观看演示</div>
+    </div>
+</div>
+<button hidden id="stairsRing" aria-label="上二楼"><span class="dashed-ring"></span><span class="center-glow"></span></button>
+<div id="stairsHint" aria-live="polite">
+    <strong>前往二层</strong>
+    <span>点击走廊尽头的楼梯，<br>上楼继续游览。</span>
+</div>
+<div id="hint" hidden></div><div id="shade"></div>
+<div id="roomUI"><div id="roomTitle">房间</div><div id="roomNote">—— 此处可替换为你的房间图片 ——</div><button id="return">返回走廊</button></div>
+<div id="texWarn"></div>
+
+<script type="importmap">
+{
+  "imports": {
+    "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+    "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
+  }
+}
+</script>
+<script type="module">
+import * as THREE from "three";
+import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
+
+// =========================================================
+// 🎨 1. 放图片的地方（这里增加了门牌图片的路径）
+// =========================================================
+const IMG = {
+  wall:    "images/wall.png",
+  floor:   "images/floor.png",
+  ceiling: "images/ceiling.png",
+  endWallUp:   "images/end-wall-up.png",   
+  endWallDown: "images/end-wall-down.png",
+  beam:        "images/beam.png",
+  
+  // 👇 门牌图片（你需要准备好这 6 张图，或者改名字）
+  plaque1: "images/plaque-houchu.png",   // 后厨
+  plaque2: "images/plaque-datang.png",   // 大堂
+  plaque3: "images/plaque-jiujiao.png",  // 酒窖
+  plaque4: "images/plaque-shishu.png",   // 诗书间
+  plaque5: "images/plaque-diaoke.png",    // 雕刻房
+  plaque6: "images/plaque-tiangong.png"  // 天工阁
+};
+
+const DOOR_MODEL = "models/door.glb";
+const FLOWER_MODEL = "models/hua.glb";
+const DOOR_SIZE = { width: 1.3, height: 2.55, maxDepth: 0.32 };
+
+
+const $ = s => document.querySelector(s);
+const hint = $("#hint"), shade = $("#shade"), roomUI = $("#roomUI"), texWarn = $("#texWarn");
+const tutorial = $("#tutorial"), tutorialCount = $("#tutorialCount"),
+      tutorialTitle = $("#tutorialTitle"), tutorialDetail = $("#tutorialDetail"),
+      tutorialPrompt = $("#tutorialPrompt"), stairsHint = $("#stairsHint");
+
+let state = "floor1", busy = false, previousFloor = "floor1",
+    savedView = null, yaw = 0, dragStart = null, dragged = false;
+let restoreCorridorViewOnReturn = false;
+let cellarFrame = null;
+let tutorialDragLeft = 0, tutorialDragRight = 0;
+let tutorialWheelForward = 0, tutorialWheelBackward = 0;
+let tutorialDemoToken = 0;
+const visitedFloor1Rooms = new Set();
+const visitedFloor2Rooms = new Set();
+const guidedFloors = new Set();
+
+function updateStairsHint() {
+  const first = state === "floor1";
+  const rooms = first ? visitedFloor1Rooms : visitedFloor2Rooms;
+  const show = (first || state === "floor2") && rooms.size >= 3 && !guidedFloors.has(state);
+  if (show) {
+    stairsHint.querySelector("strong").textContent = first ? "前往二层" : "前往三层";
+    stairsHint.querySelector("span").textContent = first
+      ? "点击走廊尽头的楼梯，\n上楼继续游览。"
+      : "点击左上角「客栈楼层」，\n选择「三层」继续游览。";
+  }
+  stairsHint.classList.toggle("show", show);
+}
+function playCorridorSound(file, volume, rate = 1) {
+  const sound = new Audio(`./sounds/${file}`);
+  sound.volume = volume;
+  sound.playbackRate = rate;
+  return sound.play().catch(() => {});
+}
+function playRoomDoorSound() {
+  try {
+    if (window.parent !== window && typeof window.parent.playDoorCue === "function") {
+      window.parent.playDoorCue();
+      return;
+    }
+  } catch (_) {}
+  playCorridorSound("wooden-door.wav", 0.65);
+}
+
+const scene = new THREE.Scene();
+scene.background = new THREE.Color("#ebdcb9"); 
+
+const camera = new THREE.PerspectiveCamera(58, innerWidth / innerHeight, .1, 200);
+const renderer = new THREE.WebGLRenderer({ antialias: true });
+renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+renderer.setSize(innerWidth, innerHeight);
+renderer.outputColorSpace = THREE.SRGBColorSpace;
+$("#app").appendChild(renderer.domElement);
+
+// 只照亮 GLB 的受光材质；走廊现有贴图均为 MeshBasicMaterial，不受此灯光影响。
+scene.add(new THREE.AmbientLight(0xffffff, 2));
+
+const loader = new THREE.TextureLoader();
+loader.setCrossOrigin("anonymous");
+const failedUrls = new Set();
+
+function fallbackCanvas(kind) {
+  const c = document.createElement("canvas");
+  c.width = 256; c.height = 256;
+  const g = c.getContext("2d");
+  g.fillStyle = "#d9c49a"; g.fillRect(0, 0, 256, 256);
+  g.fillStyle = "#38291b"; g.font = "bold 30px SiteFont, serif"; g.textAlign = "center";
+  g.fillText(kind, 128, 128);
+  return c;
+}
+
+function reportFail(url) {
+  if (failedUrls.has(url)) return;
+  failedUrls.add(url);
+  texWarn.style.display = "block";
+  texWarn.innerHTML = "⚠ 贴图加载失败: " + url + "，已用占位图代替。";
+}
+
+function tex(url, rx = 1, ry = 1, kind = "wall") {
+  const t = loader.load(url,
+    tx => { tx.colorSpace = THREE.SRGBColorSpace; tx.needsUpdate = true; },
+    undefined,
+    () => {
+      reportFail(url);
+      t.image = fallbackCanvas(kind);
+      t.needsUpdate = true;
+    });
+  t.colorSpace = THREE.SRGBColorSpace;
+  t.wrapS = t.wrapT = THREE.RepeatWrapping;
+  t.repeat.set(rx, ry);
+  return t;
+}
+
+const floorMats = {};
+function floorMat(rx, ry) {
+  const k = rx + "x" + ry;
+  if (!floorMats[k]) floorMats[k] = new THREE.MeshBasicMaterial({ map: tex(IMG.floor, rx, ry, "floor"), side: THREE.DoubleSide });
+  return floorMats[k];
+}
+
+const wallMats = {};
+function wallMat(scope, rx, ry) {
+  const k = scope + ":" + rx + "x" + ry;
+  if (!wallMats[k]) {
+    wallMats[k] = new THREE.MeshBasicMaterial({ map: tex(IMG.wall, rx, ry, "wall"), side: THREE.DoubleSide });
+  }
+  return wallMats[k];
+}
+
+const gltfLoader = new GLTFLoader();
+let doorTemplatePromise;
+const initialModels = [];
+const doorWoodTint = new THREE.Color().setRGB(1.12, 1.03, 0.82);
+const doorWoodGlow = new THREE.Color().setRGB(0.32, 0.19, 0.08);
+
+function recolorDoorMaterial(source) {
+  const material = source.clone();
+  const materialName = (material.name || "").toLowerCase();
+  const isMetal = (material.metalness ?? 0) > 0.45 || /metal|iron|nail|handle|ring|knocker/.test(materialName);
+
+  // 只校正木质部分：暖黄褐色贴近地板、墙脚木条和横梁；铁件保持原色。
+  if (!isMetal && material.color) {
+    material.color.multiply(doorWoodTint);
+    if (material.emissive) {
+      material.emissive.copy(doorWoodGlow);
+      material.emissiveMap = material.map || null;
+      material.emissiveIntensity = 0.32;
+    }
+    material.needsUpdate = true;
+  }
+  return material;
+}
+
+function getDoorTemplate() {
+  if (!doorTemplatePromise) {
+    doorTemplatePromise = new Promise((resolve, reject) => {
+      gltfLoader.load(DOOR_MODEL, gltf => resolve(gltf.scene), undefined, reject);
+    });
+  }
+  return doorTemplatePromise;
+}
+
+async function mountDoorModel(anchor, plaque) {
+  try {
+    const template = await getDoorTemplate();
+    const model = template.clone(true);
+    model.rotation.y += Math.PI;
+    model.traverse(obj => {
+      if (!obj.isMesh || !obj.material) return;
+      obj.material = Array.isArray(obj.material)
+        ? obj.material.map(recolorDoorMaterial)
+        : recolorDoorMaterial(obj.material);
+    });
+
+    model.updateMatrixWorld(true);
+    const rawBox = new THREE.Box3().setFromObject(model);
+    const rawSize = rawBox.getSize(new THREE.Vector3());
+    if (rawSize.x <= 0 || rawSize.y <= 0) throw new Error("GLB 中没有可测量的模型");
+
+    const scale = Math.min(DOOR_SIZE.width / rawSize.x, DOOR_SIZE.height / rawSize.y);
+    model.scale.multiplyScalar(scale);
+    model.updateMatrixWorld(true);
+
+    let box = new THREE.Box3().setFromObject(model);
+    const size = box.getSize(new THREE.Vector3());
+    if (size.z > DOOR_SIZE.maxDepth) {
+      model.scale.z *= DOOR_SIZE.maxDepth / size.z;
+      model.updateMatrixWorld(true);
+      box = new THREE.Box3().setFromObject(model);
+    }
+
+    model.position.x -= (box.min.x + box.max.x) / 2;
+    model.position.y -= box.min.y;
+    model.position.z -= (box.min.z + box.max.z) / 2;
+    anchor.add(model);
+
+    // 门牌紧贴模型朝向走廊的一面，不被有厚度的 GLB 挡住。
+    const finalDepth = box.max.z - box.min.z;
+    if (plaque) plaque.position.z = anchor.position.z + finalDepth / 2 + 0.008;
+  } catch (error) {
+    console.error("3D 门模型加载失败：", error);
+    texWarn.style.display = "block";
+    texWarn.textContent = "⚠ 3D 门模型加载失败：" + DOOR_MODEL;
+  }
+}
+
+const M = {
+  ceiling: new THREE.MeshBasicMaterial({ map: tex(IMG.ceiling, 1, 1, "ceiling"), side: THREE.DoubleSide }),
+  beam:    new THREE.MeshBasicMaterial({ map: tex(IMG.beam, 4, 1, "beam"), side: THREE.DoubleSide }),
+  dark:    new THREE.MeshBasicMaterial({ color: 0x2a1d12, side: THREE.DoubleSide }),
+  invisible: new THREE.MeshBasicMaterial({ transparent: true, opacity: 0, depthWrite: false, side: THREE.DoubleSide })
+};
+
+function box(parent, size, pos, mat) {
+  const o = new THREE.Mesh(new THREE.BoxGeometry(...size), mat);
+  o.position.set(...pos);
+  parent.add(o);
+  return o;
+}
+
+const floor1 = new THREE.Group(), floor2 = new THREE.Group(), roof = new THREE.Group();
+scene.add(floor1, floor2, roof);
+floor1.visible = true;
+floor2.visible = roof.visible = false;
+
+/* ---- 走廊 ---- */
+const doors = [];
+let stairHit, stairDownHit;
+
+// 👇 这里接收门牌的图片路径
+function roomDoor(parent, z, label, side, floorName, plaqueUrl) {
+  const g = new THREE.Group();
+  const adjustedX = side === "left" ? -2.8 + 0.01 : 2.8 - 0.01;
+  g.position.set(adjustedX, 0, z);
+  g.rotation.y = side === "left" ? Math.PI / 2 : -Math.PI / 2;
+  parent.add(g);
+
+  // 1. 3D 门
+  const panel = new THREE.Group();
+  panel.position.set(0, -0.075, -0.02);
+  g.add(panel);
+
+  // 2. 🎨 你的门牌图片
+  // 尺寸：宽0.8，高0.25。你可以根据自己切的图调整这两个数字
+  const plaqueMat = new THREE.MeshBasicMaterial({ 
+      map: tex(plaqueUrl, 1, 1, "plaque"), 
+      side: THREE.DoubleSide, 
+      transparent: true,
+      color: 0xffffff 
+  });
+  const plaque = new THREE.Mesh(new THREE.PlaneGeometry(0.8, 0.25), plaqueMat);
+  // 位置：Y在2.25，挂在门的正上方
+  plaque.position.set(0, 2.25, 0.05); 
+  g.add(plaque);
+  initialModels.push(mountDoorModel(panel, plaque));
+
+  // 3. 隐形热区
+  const hit = new THREE.Mesh(new THREE.BoxGeometry(1.3, 2.55, .1), M.invisible);
+  hit.position.set(0, 1.2, 0.06); 
+  g.add(hit);
+
+  doors.push({ kind: "room", label, group: g, panel, hit, floorName });
+}
+
+function buildCorridor(group, names, floorName, plaqueUrls) {
+  const w = 5.6, z0 = 1, z1 = -15, len = z0 - z1, mid = (z0 + z1) / 2;
+
+  const fm = new THREE.Mesh(new THREE.PlaneGeometry(w, len), floorMat(1, 1));
+  fm.rotation.x = -Math.PI / 2; fm.position.set(0, 0, mid); group.add(fm);
+
+  const cm = new THREE.Mesh(new THREE.PlaneGeometry(w, len), M.ceiling);
+  cm.rotation.x = Math.PI / 2; cm.position.set(0, 3.3, mid); group.add(cm);
+
+  const wallL = new THREE.Mesh(new THREE.PlaneGeometry(len, 3.4), wallMat("corridor", 1, 1));
+  wallL.rotation.y = Math.PI / 2; wallL.position.set(-w / 2, 1.7, mid); group.add(wallL);
+
+  const wallR = new THREE.Mesh(new THREE.PlaneGeometry(len, 3.4), wallMat("corridor", 1, 1));
+  wallR.rotation.y = -Math.PI / 2; wallR.position.set(w / 2, 1.7, mid); group.add(wallR);
+
+  let endWallMat;
+  if (floorName === "floor1") {
+    endWallMat = new THREE.MeshBasicMaterial({ map: tex(IMG.endWallUp, 1, 1, "wall"), side: THREE.DoubleSide });
+  } else {
+    endWallMat = new THREE.MeshBasicMaterial({ map: tex(IMG.endWallDown, 1, 1, "wall"), side: THREE.DoubleSide });
+  }
+  
+  const endWall = new THREE.Mesh(new THREE.PlaneGeometry(w, 3.4), endWallMat);
+  endWall.position.set(0, 1.7, z1); group.add(endWall);
+
+  const startWall = new THREE.Mesh(new THREE.PlaneGeometry(w, 3.4), wallMat("corridor", 1, 1));
+  startWall.rotation.y = Math.PI; startWall.position.set(0, 1.7, z0); group.add(startWall);
+
+  for (let z = z0 - 1; z >= z1; z -= 2.5) box(group, [w, .16, .18], [0, 3.2, z], M.beam);
+
+  // 分配门牌图片
+  const placements = [
+    { z: -3.8,  side: "left",  label: names[0], plaque: plaqueUrls[0] },
+    { z: -6.8,  side: "right", label: names[1], plaque: plaqueUrls[1] },
+    { z: -10.7, side: "left",  label: names[2], plaque: plaqueUrls[2] }
+  ];
+  for (const d of placements) roomDoor(group, d.z, d.label, d.side, floorName, d.plaque);
+
+  if (floorName === "floor1") {
+    stairHit = new THREE.Mesh(new THREE.BoxGeometry(w, 3.4, .2), M.invisible);
+    stairHit.position.set(0, 1.7, z1 + 0.1); group.add(stairHit);
+  } else {
+    stairDownHit = new THREE.Mesh(new THREE.BoxGeometry(w, 3.4, .2), M.invisible);
+    stairDownHit.position.set(0, 1.7, z1 + 0.1); group.add(stairDownHit);
+  }
+}
+
+// 👇 传入门牌的图片路径
+buildCorridor(floor1, ["后厨", "大堂", "酒窖"], "floor1", [IMG.plaque1, IMG.plaque2, IMG.plaque3]);
+buildCorridor(floor2, ["诗书间", "雕刻房", "天工阁"], "floor2", [IMG.plaque4, IMG.plaque5, IMG.plaque6]);
+
+// 花瓶坐标按 x（左右）、z（前后）调整。x 越大越靠右，z 越小越靠楼梯。
+const FLOWER_POSITIONS = [
+  { x: -2.15, z: -14.1 }, // 左侧花瓶
+  { x:  2.15, z: -14.1 }  // 右侧花瓶
+];
+const flowerReady = new Promise(resolve => {
+  gltfLoader.load(FLOWER_MODEL, gltf => {
+    const bounds = new THREE.Box3().setFromObject(gltf.scene);
+    const size = bounds.getSize(new THREE.Vector3());
+    if (size.y > 0) {
+      for (const position of FLOWER_POSITIONS) {
+        const flower = gltf.scene.clone(true);
+        flower.scale.setScalar(1.6 / size.y);
+        flower.updateMatrixWorld(true);
+        const fitted = new THREE.Box3().setFromObject(flower);
+        flower.position.set(position.x - (fitted.min.x + fitted.max.x) / 2,
+          -fitted.min.y, position.z - (fitted.min.z + fitted.max.z) / 2);
+        floor1.add(flower);
+      }
+    }
+    resolve();
+  }, undefined, error => {
+    console.error("花瓶模型加载失败：", error);
+    resolve();
+  });
+});
+
+/* ---- 屋顶 ---- */
+box(roof, [12, .22, 11], [0, -.12, -5], floorMat(1, 1));
+box(roof, [12, 1, .16], [0, .38, -10.4], M.beam);
+box(roof, [12, 1, .16], [0, .38, .4], M.beam);
+
+function ease(t) { return t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2; }
+function animate(ms, fn, done = () => {}) {
+  const start = performance.now();
+  function step(now) {
+    const t = Math.min(1, (now - start) / ms);
+    fn(ease(t));
+    if (t < 1) requestAnimationFrame(step); else done();
+  }
+  requestAnimationFrame(step);
+}
+function V(p, l) { return { p: new THREE.Vector3(...p), l: new THREE.Vector3(...l) }; }
+function setView(v) { camera.position.copy(v.p); camera.lookAt(v.l); }
+function tweenView(a, b, ms, done = () => {}) {
+  animate(ms, t => {
+    camera.position.lerpVectors(a.p, b.p, t);
+    camera.lookAt(a.l.clone().lerp(b.l, t));
+  }, done);
+}
+function fadeTo(val, ms, done = () => {}) {
+  const from = Number(shade.style.opacity || 0);
+  animate(ms, t => shade.style.opacity = String(THREE.MathUtils.lerp(from, val, t)), done);
+}
+
+const firstView   = V([0, 1.65, .8],  [0, 1.65, -5.5]);
+const roofView    = V([0, 2.0, 2.0],  [0, 1.3, -5.0]);
+setView(firstView);
+
+function currentLook() {
+  const dir = new THREE.Vector3();
+  camera.getWorldDirection(dir);
+  return V(camera.position.toArray(), camera.position.clone().addScaledVector(dir, 5).toArray());
+}
+
+const HINTS = {
+  floor1:  "点击木门进入房间 · 点尽头墙面上楼 · 拖动转视角 · 滚轮前进",
+  floor2:  "点击木门进入房间 · 点尽头墙面下楼 · 三层从左上角楼层牌进入",
+  roof:    "三层 · 从左上角客栈楼层可返回其他楼层"
+};
+function setHint(k) { hint.textContent = HINTS[k] || ""; }
+
+const TUTORIAL_STEPS = [
+  { id: "drag", title: "拖动视角", detail: "按住左键，向左、向右各拖动一次。" },
+  { id: "wheel", title: "滚轮移动", detail: "滚动滚轮，控制视角前进或后退。" }
+];
+let tutorialStep = -1, tutorialActive = false, tutorialAwaiting = false;
+let tutorialTimer = 0, tutorialStarted = false;
+const corridorViewKey = "corridorViewBeforeDoor";
+
+function saveCorridorBeforeNavigation(view = currentLook()) {
+  sessionStorage.setItem(corridorViewKey, JSON.stringify({
+    floor: state,
+    position: view.p.toArray(),
+    direction: view.l.clone().sub(view.p).normalize().toArray(),
+    yaw,
+    visitedRooms: [...visitedFloor1Rooms],
+    visitedFloor2Rooms: [...visitedFloor2Rooms],
+    guidedFloors: [...guidedFloors]
+  }));
+}
+
+function restoreCorridorAfterNavigation() {
+  const saved = sessionStorage.getItem(corridorViewKey);
+  if (!saved) return;
+  sessionStorage.removeItem(corridorViewKey);
+  try {
+    const view = JSON.parse(saved);
+    if (view.floor !== "floor1" && view.floor !== "floor2") return;
+    setRegion(view.floor);
+    camera.position.fromArray(view.position);
+    camera.lookAt(camera.position.clone().add(new THREE.Vector3().fromArray(view.direction)));
+    yaw = view.yaw;
+    (view.visitedRooms || []).forEach(room => visitedFloor1Rooms.add(room));
+    (view.visitedFloor2Rooms || []).forEach(room => visitedFloor2Rooms.add(room));
+    (view.guidedFloors || []).forEach(area => guidedFloors.add(area));
+    updateStairsHint();
+  } catch (error) {
+    console.warn("无法恢复走廊视角：", error);
+  }
+}
+
+function currentTutorialId() {
+  return tutorialActive && TUTORIAL_STEPS[tutorialStep] ? TUTORIAL_STEPS[tutorialStep].id : "";
+}
+
+function runTutorialCameraDemo(action, done) {
+  const token = ++tutorialDemoToken;
+  const duration = 4200;
+  const startedAt = performance.now();
+  const basePosition = camera.position.clone();
+  const baseYaw = yaw;
+  const forward = new THREE.Vector3();
+  camera.getWorldDirection(forward);
+  const smooth = t => t * t * (3 - 2 * t);
+
+  function frame(now) {
+    if (token !== tutorialDemoToken) return;
+    const progress = Math.min(1, (now - startedAt) / duration);
+    if (action === "drag") {
+      let demoYaw;
+      if (progress < 1 / 3) {
+        demoYaw = THREE.MathUtils.lerp(baseYaw, baseYaw - 0.28, smooth(progress * 3));
+      } else if (progress < 2 / 3) {
+        demoYaw = THREE.MathUtils.lerp(baseYaw - 0.28, baseYaw + 0.28, smooth((progress - 1 / 3) * 3));
+      } else {
+        demoYaw = THREE.MathUtils.lerp(baseYaw + 0.28, baseYaw, smooth((progress - 2 / 3) * 3));
+      }
+      camera.position.x = THREE.MathUtils.clamp(Math.sin(demoYaw) * .8, -2, 2);
+      camera.lookAt(camera.position.x + Math.sin(demoYaw) * 6, 1.65, camera.position.z - 6 * Math.cos(demoYaw));
+    } else if (action === "wheel") {
+      let distance = 0;
+      if (progress < 0.45) {
+        distance = smooth(progress / 0.45) * 0.6;
+      } else if (progress < 0.9) {
+        distance = (1 - smooth((progress - 0.45) / 0.45)) * 0.6;
+      }
+      camera.position.copy(basePosition).addScaledVector(forward, distance);
+      camera.position.z = THREE.MathUtils.clamp(camera.position.z, -14, 0.9);
+    }
+
+    if (progress < 1) {
+      requestAnimationFrame(frame);
+    } else {
+      camera.position.copy(basePosition);
+      if (action === "drag") {
+        yaw = baseYaw;
+        camera.lookAt(camera.position.x + Math.sin(baseYaw) * 6, 1.65, camera.position.z - 6 * Math.cos(baseYaw));
+      }
+      done();
+    }
+  }
+  requestAnimationFrame(frame);
+}
+
+function showTutorialStep(index) {
+  clearTimeout(tutorialTimer);
+  if (index >= TUTORIAL_STEPS.length) {
+    tutorialActive = false;
+    tutorialAwaiting = false;
+    tutorial.classList.remove("demonstrating", "awaiting");
+    tutorial.classList.add("done");
+    tutorialCount.textContent = "";
+    tutorial.dataset.step = "notice";
+    tutorialTitle.textContent = "接下来请自由探索客栈";
+    tutorialDetail.textContent = "点击门进入房间";
+    tutorialPrompt.textContent = "";
+    tutorialTimer = setTimeout(() => {
+      tutorial.classList.remove("visible");
+      setTimeout(() => tutorial.classList.remove("show"), 420);
+    }, 3200);
+    return;
+  }
+
+  tutorialStep = index;
+  tutorialAwaiting = false;
+  const step = TUTORIAL_STEPS[index];
+  if (step.id === "drag") {
+    tutorialDragLeft = 0;
+    tutorialDragRight = 0;
+  } else if (step.id === "wheel") {
+    tutorialWheelForward = 0;
+    tutorialWheelBackward = 0;
+  }
+  tutorial.dataset.step = step.id;
+  tutorial.classList.remove("done", "awaiting");
+  tutorial.classList.add("demonstrating");
+  tutorialCount.textContent = `${index + 1} / ${TUTORIAL_STEPS.length}`;
+  tutorialTitle.textContent = step.title;
+  tutorialDetail.innerHTML = step.detail.replace(/，/g, "，<br>");
+  tutorialPrompt.textContent = "请先观看演示";
+
+  runTutorialCameraDemo(step.id, () => {
+    tutorialAwaiting = true;
+    tutorial.classList.remove("demonstrating");
+    tutorial.classList.add("awaiting");
+    tutorialPrompt.textContent = step.id === "drag" ? "请向左、向右完整拖动" : "请分别前进、后退一次";
+  });
+}
+
+function startTutorial() {
+  if (tutorialStarted) return;
+  tutorialStarted = true;
+  tutorialActive = true;
+  tutorial.classList.add("show");
+  requestAnimationFrame(() => requestAnimationFrame(() => tutorial.classList.add("visible")));
+  showTutorialStep(0);
+}
+
+function completeTutorialAction(action) {
+  if (!tutorialActive || !tutorialAwaiting || currentTutorialId() !== action) return false;
+  tutorialAwaiting = false;
+  tutorial.classList.remove("awaiting");
+  tutorialPrompt.textContent = "操作完成";
+  clearTimeout(tutorialTimer);
+  tutorialTimer = setTimeout(() => showTutorialStep(tutorialStep + 1), 650);
+  return true;
+}
+
+// 从房间返回走廊时直接恢复探索，不再重复播放交互教学。
+const isReload = performance.getEntriesByType("navigation")[0]?.type === "reload";
+if (isReload) {
+  sessionStorage.removeItem(corridorViewKey);
+  const cleanUrl = new URL(window.location.href);
+  cleanUrl.searchParams.delete("skipTutorial");
+  window.history.replaceState(window.history.state, "", cleanUrl);
+}
+const skipTutorial = !isReload && (sessionStorage.getItem(corridorViewKey) !== null ||
+  new URLSearchParams(window.location.search).get("skipTutorial") === "1");
+if (skipTutorial) {
+  const cleanUrl = new URL(window.location.href);
+  cleanUrl.searchParams.delete("skipTutorial");
+  window.history.replaceState(window.history.state, "", cleanUrl);
+  tutorialStarted = true;
+  tutorialActive = false;
+  tutorial.remove();
+  restoreCorridorAfterNavigation();
+} else {
+  // 白闪转场结束后开始教学；performance.now() 可避免模块加载较慢时重复等待。
+  setTimeout(startTutorial, Math.max(0, 2600 - performance.now()));
+}
+
+const nav = $("#nav"), mapToggle = $("#mapToggle"), islandReturn = $("#islandReturn");
+mapToggle.addEventListener("click", () => {
+  playCorridorSound("soft-tap.wav", 0.22);
+  const isOpen = nav.classList.toggle("open");
+  mapToggle.setAttribute("aria-expanded", String(isOpen));
+});
+islandReturn.addEventListener("click", () => {
+  if (window.history.length > 1) window.history.back();
+  else window.location.href = "./xinshouye.html";
+});
+
+function setRegion(area) {
+  floor1.visible = area === "floor1";
+  floor2.visible = area === "floor2";
+  roof.visible = area === "roof";
+  state = area;
+  if (area === "roof") setView(roofView); else setView(firstView);
+  setHint(area);
+  updateStairsHint();
+  document.querySelectorAll("#mapOptions button").forEach(b => b.classList.toggle("active", b.dataset.area === area));
+}
+
+document.querySelectorAll("#mapOptions button").forEach(b => b.addEventListener("click", () => {
+  if (busy || state === "room") return;
+  const tap = playCorridorSound("soft-tap.wav", 0.22);
+  if (b.dataset.area !== state && stairsHint.classList.contains("show")) {
+    if (state === "floor1" || b.dataset.area === "roof") guidedFloors.add(state);
+    stairsHint.classList.remove("show");
+  }
+  // 点击"三层"导航时，跳转到独立的三层场景网页
+  if (b.dataset.area === "roof") {
+    saveCorridorBeforeNavigation();
+    const go = () => { window.location.href = "./sanceng.html"; };
+    // 先让短促的点击声响起，音频加载异常时也能跳转。
+    const fallback = setTimeout(go, 300);
+    tap.then(() => { clearTimeout(fallback); setTimeout(go, 90); });
+    return;
+  }
+  setRegion(b.dataset.area);
+  nav.classList.remove("open");
+  mapToggle.setAttribute("aria-expanded", "false");
+}));
+
+let stairSteps;
+function changeFloor() {
+  if (busy || !(state === "floor1" || state === "floor2")) return;
+  stairSteps?.pause();
+  stairSteps = new Audio(state === "floor1" ? "./sounds/stairs-up-short.wav" : "./sounds/stairs-down-short.wav");
+  stairSteps.volume = 0.56;
+  stairSteps.play().catch(() => {});
+  stairsHint.classList.remove("show");
+  const up = state === "floor1";
+  if (up) guidedFloors.add(state);
+
+  setRegion(up ? "floor2" : "floor1");
+}
+
+// Only warm files for the intended room. No room scripts, audio or WebGL run here.
+const roomFiles = new Map([
+  ['后厨', ['diyibufen.html','images/kitchen-bg.png','images/ui-elements-no-text/panels/tooltip-scroll.png']],
+  ['大堂', ['dierbufen.html','images/changlang-bg.png']],
+  ['天工阁', ['tiangongfang.html','tg-hall.webp','sounds/tg-audio.js']],
+  ['雕刻房', ['diaokefang.html']],
+  ['诗书间', ['shishujian.html','images/study-bookshelf.png']],
+  ['酒窖', ['jiujiao.html','images/cellar.webp']]
+]);
+const warmed = new Set();
+function warmRoom(label, selected=false) {
+  if (navigator.connection?.saveData || location.protocol === 'file:') return;
+  const files = roomFiles.get(label);
+  if (!files) return;
+  for (const file of selected ? files : files.slice(0,1)) {
+    if (warmed.has(file)) continue;
+    warmed.add(file);
+    const link=document.createElement('link');
+    if (selected && /[.](png|webp)$/.test(file)) {
+      const image = new Image();
+      image.src = file;
+      image.decode().catch(()=>{});
+      continue;
+    }
+    link.rel='prefetch';
+    link.href=file;
+    link.onerror=()=>warmed.delete(file);
+    document.head.append(link);
+  }
+}
+let hoverTimer, hoverLabel, departing=false, doorMotion;
+function trackDoor(label) {
+  if (hoverLabel===label) return;
+  clearTimeout(hoverTimer);
+  hoverLabel=label;
+  if(label) hoverTimer=setTimeout(()=>{if(!busy) warmRoom(label)},180);
+}
+function resumeHall(){
+  departing=false;
+  doorMotion?.cancel();
+  doorMotion=null;
+}
+function enterRoom(d) {
+  if (busy || d.kind !== "room" || d.floorName !== state) return;
+  trackDoor(null);
+  warmRoom(d.label,true);
+  playRoomDoorSound();
+  if(d.label==="天工阁" && parent!==window)parent.postMessage({type:"craft-enter"},"*");
+  stairsHint.classList.remove("show");
+  (d.floorName === "floor1" ? visitedFloor1Rooms : visitedFloor2Rooms).add(d.label);
+  busy = true;
+  previousFloor = state;
+  savedView = currentLook();
+  state = "approach";
+
+  const world = new THREE.Vector3();
+  d.group.getWorldPosition(world);
+  const side = d.group.rotation.y > 0 ? 1 : -1;
+  const target = V([world.x + side * 1.5, 1.55, world.z], [world.x, 1.55, world.z]);
+
+  tweenView(currentLook(), target, 820, () => {
+    // Keep the final step moving on the compositor while the destination paints.
+    renderer.render(scene,camera);
+    if (d.label !== '酒窖') {
+      departing=true;
+      setTimeout(()=>{if(departing && !document.hidden) resumeHall()},5000);
+      if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
+        doorMotion=renderer.domElement.animate(
+          [{transform:'scale(1)'},{transform:'scale(1.15)'}],
+          {duration:1600,easing:'ease-out',fill:'forwards'});
+      }
+    }
+    if (d.label === "后厨") {
+      // 运镜结束后直接进入后厨；走廊视角只在历史返回时恢复，避免跳转前闪帧。
+      restoreCorridorViewOnReturn = true;
+      state = previousFloor;
+      busy = false;
+      saveCorridorBeforeNavigation(savedView);
+      window.location.href = "./diyibufen.html";
+      return;
+    }
+    if (d.floorName === "floor1" && d.label === "大堂") {
+      // 保留原有开门运镜，运镜结束后进入完整大堂网页，不再显示占位房间层。
+      restoreCorridorViewOnReturn = true;
+      state = previousFloor;
+      busy = false;
+      saveCorridorBeforeNavigation(savedView);
+      window.location.href = "./dierbufen.html";
+      return;
+    }
+    if (d.floorName === "floor2" && d.label === "天工阁") {
+      restoreCorridorViewOnReturn = true;
+      state = previousFloor;
+      busy = false;
+      saveCorridorBeforeNavigation(savedView);
+      window.location.href = "./tiangongfang.html";
+      return;
+    }
+    if (d.floorName === "floor2" && d.label === "雕刻房") {
+      restoreCorridorViewOnReturn = true;
+      state = previousFloor;
+      busy = false;
+      saveCorridorBeforeNavigation(savedView);
+      window.location.href = "./diaokefang.html";
+      return;
+    }
+    if (d.floorName === "floor2" && d.label === "诗书间") {
+      // 保留原有开门运镜，运镜结束后进入完整诗书间网页，不再显示占位房间层。
+      restoreCorridorViewOnReturn = true;
+      state = previousFloor;
+      busy = false;
+      saveCorridorBeforeNavigation(savedView);
+      window.location.assign(new URL("./shishujian.html", document.baseURI).href);
+      return;
+    }
+    if (d.floorName === "floor1" && d.label === "酒窖") {
+      cellarFrame = document.createElement("iframe");
+      cellarFrame.id = "cellarFrame";
+      cellarFrame.title = "酒窖";
+      cellarFrame.src = "./jiujiao.html";
+      roomUI.insertBefore(cellarFrame, $("#return"));
+    }
+    $("#roomTitle").textContent = d.label;
+    roomUI.style.display = "flex";
+    requestAnimationFrame(() => roomUI.style.opacity = "1");
+    state = "room";
+    busy = false;
+  });
+}
+
+window.addEventListener("message", event => {
+  if (event.origin !== window.location.origin ||
+      event.source !== cellarFrame?.contentWindow ||
+      event.data?.type !== "cellar:return-to-corridor") return;
+  $("#return").click();
+});
+
+$("#return").addEventListener("click", () => {
+  if (busy || state !== "room") return;
+  busy = true;
+  roomUI.style.opacity = "0";
+  setTimeout(() => {
+    roomUI.style.display = "none";
+    cellarFrame?.remove();
+    cellarFrame = null;
+    state = "returning";
+    tweenView(currentLook(), savedView, 1000, () => {
+      state = previousFloor;
+      setHint(previousFloor);
+      busy = false;
+      updateStairsHint();
+    });
+  }, 460);
+});
+
+const raycaster = new THREE.Raycaster(), mouse = new THREE.Vector2();
+
+function pick(e) {
+  const r = renderer.domElement.getBoundingClientRect();
+  mouse.x = (e.clientX - r.left) / r.width * 2 - 1;
+  mouse.y = -(e.clientY - r.top) / r.height * 2 + 1;
+  raycaster.setFromCamera(mouse, camera);
+
+  if (state === "floor1" || state === "floor2") {
+    const active = doors.filter(d => d.floorName === state);
+    const hits = raycaster.intersectObjects(active.map(d => d.hit), false);
+    if (hits.length) return active.find(d => d.hit === hits[0].object) || null;
+    
+    if (state === "floor1" && visitedFloor1Rooms.size >= 3 && stairHit && raycaster.intersectObject(stairHit, false).length) return { kind: "stairs" };
+    if (state === "floor2" && stairDownHit && raycaster.intersectObject(stairDownHit, false).length) return { kind: "stairs" };
+  }
+  return null;
+}
+
+renderer.domElement.addEventListener("pointerdown", e => {
+  if (busy) return;
+  dragged = false;
+  if (!tutorialActive) warmRoom(pick(e)?.label);
+  if (tutorialActive && (currentTutorialId() !== "drag" || !tutorialAwaiting)) return;
+  dragStart = { x: e.clientX, y: e.clientY };
+});
+
+renderer.domElement.addEventListener("pointermove", e => {
+  if (busy || departing || state === "room") return;
+  if (!dragStart && !tutorialActive && e.pointerType==="mouse") trackDoor(pick(e)?.label);
+  if (tutorialActive && (currentTutorialId() !== "drag" || !tutorialAwaiting)) return;
+  if (dragStart && (state === "floor1" || state === "floor2")) {
+    const dx = e.clientX - dragStart.x, dy = e.clientY - dragStart.y;
+    if (dx < 0) tutorialDragLeft += -dx;
+    if (dx > 0) tutorialDragRight += dx;
+    if (Math.abs(dx) + Math.abs(dy) > 3) dragged = true;
+    if (dragged) {
+      yaw = THREE.MathUtils.clamp(yaw - dx * .003, -Math.PI / 6, Math.PI / 6);
+      dragStart = { x: e.clientX, y: e.clientY };
+      camera.position.x = THREE.MathUtils.clamp(Math.sin(yaw) * .8, -2, 2);
+      camera.lookAt(camera.position.x + Math.sin(yaw) * 6, 1.65, camera.position.z - 6 * Math.cos(yaw));
+      const leftDone = tutorialDragLeft >= 160;
+      const rightDone = tutorialDragRight >= 160;
+      if (leftDone && rightDone) tutorialPrompt.textContent = "左右拖动已完成，松开鼠标";
+      else if (leftDone) tutorialPrompt.textContent = "向左完成，请继续向右拖动";
+      else if (rightDone) tutorialPrompt.textContent = "向右完成，请继续向左拖动";
+    }
+  }
+});
+window.addEventListener("pointerup", () => {
+  if (tutorialActive && tutorialAwaiting && currentTutorialId() === "drag" && dragStart) {
+    if (tutorialDragLeft >= 160 && tutorialDragRight >= 160) completeTutorialAction("drag");
+    else if (tutorialDragLeft < 160 && tutorialDragRight < 160) tutorialPrompt.textContent = "请继续向左、向右完整拖动";
+    else if (tutorialDragLeft < 160) tutorialPrompt.textContent = "还需要向左拖动";
+    else tutorialPrompt.textContent = "还需要向右拖动";
+  }
+  dragStart = null;
+});
+
+renderer.domElement.addEventListener("click", e => {
+  if (busy || departing || dragged) return;
+  const o = pick(e);
+  if (!o) return;
+  if (tutorialActive) return;
+  if (o.kind === "stairs") changeFloor();
+  else if (o.kind === "room") enterRoom(o);
+});
+
+renderer.domElement.addEventListener("wheel", e => {
+  if (busy || !(state === "floor1" || state === "floor2")) return;
+  e.preventDefault();
+  if (tutorialActive && (currentTutorialId() !== "wheel" || !tutorialAwaiting)) return;
+  const dir = new THREE.Vector3();
+  camera.getWorldDirection(dir);
+  camera.position.addScaledVector(dir, -Math.sign(e.deltaY) * .12);
+  camera.position.z = THREE.MathUtils.clamp(camera.position.z, -14, 0.9);
+  camera.position.x = THREE.MathUtils.clamp(camera.position.x, -2, 2);
+  if (e.deltaY < 0) tutorialWheelForward += Math.abs(e.deltaY);
+  if (e.deltaY > 0) tutorialWheelBackward += Math.abs(e.deltaY);
+  const forwardDone = tutorialWheelForward >= 180;
+  const backwardDone = tutorialWheelBackward >= 180;
+  if (forwardDone && backwardDone) completeTutorialAction("wheel");
+  else if (forwardDone) tutorialPrompt.textContent = "前进完成，请再向后滚动";
+  else if (backwardDone) tutorialPrompt.textContent = "后退完成，请再向前滚动";
+}, { passive: false });
+
+window.addEventListener("resize", () => {
+  camera.aspect = innerWidth / innerHeight;
+  camera.updateProjectionMatrix();
+  renderer.setSize(innerWidth, innerHeight);
+});
+
+window.addEventListener("pageshow", event => {
+  resumeHall();
+  if (event.persisted) updateStairsHint();
+  if (event.persisted && restoreCorridorViewOnReturn && savedView) {
+    setView(savedView);
+    restoreCorridorViewOnReturn = false;
+    sessionStorage.removeItem(corridorViewKey);
+  }
+});
+
+renderer.domElement.addEventListener('pointerleave',()=>trackDoor(null));
+const stairsRing = $("#stairsRing");
+const stairsScreen = new THREE.Vector3();
+const secondFloorButton = $('#mapOptions [data-area="floor2"]');
+stairsRing.addEventListener("click", () => {
+  if (state !== "floor1" || busy || !stairsHint.classList.contains("show")) return;
+  if (nav.classList.contains("open")) secondFloorButton.click();
+  else changeFloor();
+});
+function positionStairsRing() {
+  if (state !== "floor1" || busy || !stairsHint.classList.contains("show")) {
+    if (!stairsRing.hidden) stairsRing.hidden = true;
+    return;
+  }
+  let x, y;
+  if (nav.classList.contains("open")) {
+    const rect = secondFloorButton.getBoundingClientRect();
+    x = rect.left + rect.width / 2;
+    y = rect.top + rect.height / 2;
+  } else {
+    stairHit.getWorldPosition(stairsScreen).project(camera);
+    if (Math.abs(stairsScreen.z) > 1 || Math.abs(stairsScreen.x) > 1 || Math.abs(stairsScreen.y) > 1) {
+      stairsRing.hidden = true;
+      return;
+    }
+    x = (1 + stairsScreen.x) * innerWidth / 2;
+    y = (1 - stairsScreen.y) * innerHeight / 2;
+  }
+  stairsRing.style.transform = 'translate3d(' + Math.round(x-30) + 'px,' + Math.round(y-30) + 'px,0)';
+  if (stairsRing.hidden) stairsRing.hidden = false;
+}
+function render() {
+  requestAnimationFrame(render);
+  positionStairsRing();
+  if (departing || (state==='room' && !busy)) return;
+  renderer.render(scene, camera);
+}
+render();
+// 首帧和两种模型就绪后再散开白光，避免模型在画面中突然出现。
+Promise.all([...initialModels, flowerReady]).then(() => {
+  requestAnimationFrame(() => requestAnimationFrame(() => {
+    $("#whiteFlash").style.opacity = "0";
+  }));
+});
+</script>
+</body>
+</html>
+
+
+
+

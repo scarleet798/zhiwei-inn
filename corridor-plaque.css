@@ -1,0 +1,38 @@
+@font-face{font-family:CorridorFangSong;src:url("./fonts/InsomniaFangSong-Book.ttf") format("truetype");font-weight:400;font-display:swap}
+/* Shared corridor plaque. Keep visibility and navigation under each page's control. */
+:root{--corridor-width:120px;--corridor-height:164px;--corridor-offset:18px;--corridor-type:19px;--corridor-space:3px;--corridor-pad:33px 25px 16px}
+@media(max-width:760px){
+ :root{--corridor-width:88px;--corridor-height:120px;--corridor-offset:10px;--corridor-type:15px;--corridor-space:2px;--corridor-pad:25px 17px 10px}
+}
+html body :is(#corridorReturn,#tgExit,#roomUI #return,#scene #back.room-tag,#scene #whole.room-tag){
+ box-sizing:border-box!important;appearance:none!important;
+ width:var(--corridor-width)!important;height:var(--corridor-height)!important;
+ min-width:0!important;min-height:0!important;max-width:none!important;max-height:none!important;
+ flex:0 0 var(--corridor-width)!important;
+ position:fixed!important;inset:var(--corridor-offset) var(--corridor-offset) auto auto!important;
+ margin:0!important;padding:var(--corridor-pad)!important;border:0!important;border-radius:0!important;box-shadow:none!important;
+ background:transparent url("./images/ui-elements-no-text/controls/tag-cream.png") center 57%/100% 112% no-repeat!important;
+ font:700 var(--corridor-type)/normal "CorridorFangSong",serif!important;
+ white-space:nowrap!important;letter-spacing:var(--corridor-space)!important;
+ writing-mode:vertical-rl!important;text-orientation:upright!important;
+ align-items:center!important;justify-content:center!important;text-align:center!important;
+ text-indent:0!important;color:#55462d!important;text-decoration:none!important;
+ text-shadow:0 1px 1px #ffffff88!important;cursor:pointer!important;
+ filter:drop-shadow(0 6px 7px #2d1f1247)!important;transform:none!important;
+ transition:transform .24s ease,filter .24s ease!important;
+}
+html body :is(#corridorReturn,#tgExit,#roomUI #return,#scene #back.room-tag,#scene #whole.room-tag):hover{
+ transform:translateY(-3px)!important;filter:drop-shadow(0 8px 8px #2d1f1257) brightness(1.04)!important;
+}
+html body :is(#corridorReturn,#tgExit,#roomUI #return,#scene #back.room-tag,#scene #whole.room-tag):active{transform:scale(.97)!important}
+html body #scene .tools #whole.room-tag{right:calc(var(--corridor-offset) + var(--corridor-width) + 8px)!important}
+html body nav:has(>#corridorReturn.text-button){right:var(--corridor-offset)!important;top:var(--corridor-offset)!important;padding-right:calc(var(--corridor-width) * .73)!important}
+
+html body button#corridorReturn.corridor-return,html body[data-craft="-1"] button#tgExit,html body #roomUI:not(:has(#cellarFrame)) button#return{display:flex}
+html body :is(#corridorReturn,#tgExit,#roomUI #return,#scene #back.room-tag,#scene #whole.room-tag){font-synthesis:weight!important;-webkit-text-stroke:0!important}
+
+
+
+html body nav:has(>#corridorReturn) button.text-button:not(#corridorReturn){font:700 var(--corridor-type)/normal CorridorFangSong,serif!important;letter-spacing:var(--corridor-space)!important;padding:var(--corridor-pad)!important;white-space:nowrap!important;writing-mode:vertical-rl!important;text-orientation:upright!important;color:#55462d!important}
+
+html body :is(#islandReturn,#mapToggle,#mapOptions button,nav:has(>#corridorReturn) button.text-button){background-size:100% 112%!important;background-position:center 57%!important;padding:var(--corridor-pad)!important}
