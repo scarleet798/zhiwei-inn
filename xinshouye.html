@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>知味客栈 · 湖心仙境</title>
-  <link rel="preload" href="./fonts/ChillZhuoKai.ttf" as="font" type="font/ttf" crossorigin>
+  <link rel="preload" href="./fonts/ChillZhuoKai.woff2" as="font" type="font/woff2" crossorigin>
 
   <style>
     /* =========================================================
@@ -12,7 +12,7 @@
        ========================================================= */
     @font-face {
       font-family: 'SiteFont';
-      src: url('./fonts/InsomniaFangSong-Book.ttf') format('truetype');
+      src: url('./fonts/InsomniaFangSong-Book.woff2') format('woff2');
       font-weight: normal;
       font-style: normal;
       font-display: swap;
@@ -20,11 +20,11 @@
 
     /* =========================================================
        👇 2. 引言专属字体 (你准备的字体包)
-       路径已修改为 ./fonts/ChillZhuoKai.ttf
+       路径已修改为 ./fonts/ChillZhuoKai.woff2
        ========================================================= */
     @font-face {
       font-family: 'IntroFont';
-      src: url('./fonts/ChillZhuoKai.ttf') format('truetype');
+      src: url('./fonts/ChillZhuoKai.woff2') format('woff2');
       font-weight: normal;
       font-style: normal;
       font-display: swap;
@@ -507,12 +507,12 @@
     
 @font-face {
   font-family: "ChengRongGuangKeKai";
-  src: url("./fonts/chengrongguangkekai.ttf") format("truetype");
+  src: url("./fonts/chengrongguangkekai.woff2") format("woff2");
   font-display: swap;
 }
 @font-face {
   font-family: "XinJinHuaHint";
-  src: url("./fonts/xinjinhua.ttf") format("truetype");
+  src: url("./fonts/xinjinhua.woff2") format("woff2");
   font-display: block;
 }
 
@@ -613,12 +613,12 @@ body.return-night #plaque{filter:drop-shadow(0 8px 22px #0712248a)}
 <body>
   <script>
     (() => {
-      const lake = new Audio('./sounds/lake-water.wav');
+      const lake = new Audio('./sounds/lake-water.mp3');
       lake.loop = true;
       lake.volume = 0.07;
       lake.preload = 'auto';
       const sounds = {
-        splash: ['./sounds/water-swash.wav', 0.18],
+        splash: ['./sounds/water-swash.mp3', 0.18],
         wood: ['./sounds/wooden-slide.wav', 0.55],
         door: ['./sounds/wooden-door.wav', 0.65]
       };
@@ -1015,9 +1015,9 @@ dialog.addEventListener('close',()=>{
   moon.focus({preventScroll:true});
 });
 
- const chatter=new Audio('./sounds/dinner32.wav');
+ const chatter=new Audio('./sounds/dinner32.mp3');
  const dishes=[new Audio('./sounds/2935.wav'),new Audio('./sounds/bowl-handle.wav')];
- chatter.loop=true;chatter.volume=0;
+ chatter.preload='none';chatter.loop=true;chatter.volume=0;
  let dishTimer,dinnerFade,dinnerStart;
  function nextDish(){
    if(!dialog.open||document.hidden)return;
